@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sayarenglish.vercel.app/sitemap.xml
