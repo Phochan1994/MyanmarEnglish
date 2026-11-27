@@ -8354,8 +8354,12 @@ function steppedIconFor(activity){
    Anything the rules do not cover (bare numbers, 1A/1B-style
    ids, numberless Pre/Read/A/B/C) returns null and the
    caller keeps the activity-based label — that is why
-   grades whose data carries no section letter (G1-G5, G7,
-   G10) are untouched rather than guessed. */
+   grades whose data carries no section letter (G1-G5,
+   G10) are untouched rather than guessed. G7's bare-number
+   ids are covered instead by the STEPPED_BOOK_SECTIONS
+   table (Nov 27), read from the Grade 7 textbook's printed
+   headings; exercises with no governing heading stay on the
+   activity label. */
 var __steppedSectionCache={};
 function steppedSectionMapFor(grade){
   if(__steppedSectionCache[grade])return __steppedSectionCache[grade];
@@ -8380,7 +8384,74 @@ function steppedSectionMapFor(grade){
   __steppedSectionCache[grade]=map;
   return map;
 }
+/* G7 book-section table (Nov 27) — DATA, not logic. Per-lesson
+   skill sections read from the Grade 7 textbook's printed
+   headings (g7_sections.json + RESEARCH.md in
+   ~/workspace/sayar-menu-labels-g7/; every heading cited with
+   its book page; 312 of 369 G7 exercises mapped). Only the 48
+   unit lessons have entries. Reviews / Projects / Poems print
+   no skill headings, and the 3 heading-less lead-in warm-ups
+   (U3L1/1, U7L2/1, U11L1/1) are absent BY DESIGN — those
+   exercises fall through to the activity-based label, exactly
+   as before. Keyed "grade:lesson" -> {exercise id: section}.
+   No other grade has an entry, so no other grade can change. */
+var STEPPED_BOOK_SECTIONS={
+"7:U1L1":{"1":"Listening and Speaking","2":"Listening and Speaking","3":"Listening and Speaking","4a":"Listening and Speaking","4b":"Listening and Speaking","5":"Listening and Speaking","6a":"Listening and Speaking","6b":"Listening and Speaking","7":"Listening and Speaking"},
+"7:U1L2":{"1":"Reading","2":"Reading","3a":"Reading","3b":"Reading","3c":"Reading","4":"Reading","5":"Reading"},
+"7:U1L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4":"Grammar"},
+"7:U1L4":{"1":"Writing","2":"Writing","3":"Writing","4":"Writing","5":"Writing"},
+"7:U2L1":{"1":"Vocabulary and Listening","2":"Vocabulary and Listening","3":"Speaking","4":"Speaking"},
+"7:U2L2":{"1":"Reading","2":"Reading","3":"Reading","4":"Reading","5":"Reading","6":"Reading"},
+"7:U2L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4":"Grammar","5a":"Grammar","5b":"Grammar"},
+"7:U2L4":{"1":"Writing","2a":"Writing","2b":"Writing","3":"Writing","4":"Writing"},
+"7:U3L1":{"2":"Vocabulary","3":"Vocabulary","4":"Listening and Speaking","5":"Listening and Speaking","6a":"Listening and Speaking","6b":"Listening and Speaking","6c":"Listening and Speaking","7":"Listening and Speaking"},
+"7:U3L2":{"1":"Vocabulary","2a":"Vocabulary","2b":"Vocabulary","3a":"Reading","3b":"Reading","4":"Reading","5":"Reading","6":"Reading","7":"Reading"},
+"7:U3L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4a":"Grammar","4b":"Grammar"},
+"7:U3L4":{"1":"Writing","2":"Writing","3":"Writing","4":"Writing","5a":"Writing","5b":"Writing"},
+"7:U4L1":{"1":"Listening and Speaking","2":"Listening and Speaking","3a":"Listening and Speaking","3b":"Listening and Speaking","4a":"Listening and Speaking","4b":"Listening and Speaking","4c":"Listening and Speaking"},
+"7:U4L2":{"1":"Reading","2a":"Reading","2b":"Reading","2c":"Reading","2d":"Reading","2e":"Reading"},
+"7:U4L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4":"Grammar","5":"Grammar","6":"Grammar","7":"Grammar"},
+"7:U4L4":{"1":"Vocabulary","2a":"Vocabulary","2b":"Vocabulary","3":"Vocabulary","4":"Writing","5":"Writing","6a":"Writing","6b":"Writing"},
+"7:U5L1":{"1a":"Listening and Speaking","1b":"Listening and Speaking","1c":"Listening and Speaking","2a":"Listening and Speaking","2b":"Listening and Speaking","2c":"Listening and Speaking","3":"Listening and Speaking"},
+"7:U5L2":{"1":"Reading","2a":"Reading","2b":"Reading","2c":"Reading","2d":"Reading"},
+"7:U5L3":{"1":"Vocabulary","2a":"Vocabulary","2b":"Vocabulary","3":"Grammar","4":"Grammar","5":"Grammar","6":"Grammar"},
+"7:U5L4":{"1":"Writing","2":"Writing","3":"Writing","4":"Writing"},
+"7:U6L1":{"1a":"Listening and Speaking","1b":"Listening and Speaking","1c":"Listening and Speaking","2":"Listening and Speaking","3a":"Listening and Speaking","3b":"Listening and Speaking"},
+"7:U6L2":{"1":"Reading","2":"Reading","3a":"Reading","3b":"Reading","3c":"Reading","3d":"Reading"},
+"7:U6L3":{"1":"Vocabulary","2a":"Vocabulary","2b":"Vocabulary","2c":"Vocabulary","3":"Grammar","4":"Grammar","5":"Grammar","6":"Grammar"},
+"7:U6L4":{"1":"Vocabulary","2":"Vocabulary","3":"Vocabulary","3b":"Vocabulary","4a":"Writing","4b":"Writing","5a":"Writing","5b":"Writing"},
+"7:U7L1":{"1":"Listening and Speaking","2":"Listening and Speaking","3":"Listening and Speaking","4":"Listening and Speaking","5":"Listening and Speaking","6":"Listening and Speaking","7a":"Listening and Speaking","7b":"Listening and Speaking"},
+"7:U7L2":{"2":"Reading","3":"Reading","4":"Reading","5":"Reading","6":"Reading","7":"Reading","8":"Reading"},
+"7:U7L3":{"1":"Grammar","2a":"Grammar","2b":"Grammar","2c":"Grammar","3":"Grammar","4a":"Grammar","4b":"Grammar","5":"Grammar"},
+"7:U7L4":{"1":"Writing","2a":"Writing","2b":"Writing","3":"Writing","4":"Writing","5":"Writing"},
+"7:U8L1":{"1":"Vocabulary","2":"Listening","3":"Listening","4":"Listening","5":"Listening","6":"Listening","7":"Speaking"},
+"7:U8L2":{"1":"Reading","2":"Reading","3a":"Reading","3b":"Reading","3c":"Reading","3d":"Reading","3e":"Reading","3f":"Reading","3g":"Reading","3h":"Reading"},
+"7:U8L3":{"1a":"Grammar","1b":"Grammar","2a":"Grammar","2b":"Grammar","2c":"Grammar","3":"Grammar","4":"Grammar","5":"Grammar","6":"Grammar"},
+"7:U8L4":{"1a":"Writing","1b":"Writing","1c":"Writing","1d":"Writing","2a":"Writing","2b":"Writing","2c":"Writing","2d":"Writing"},
+"7:U9L1":{"1":"Listening and Speaking","2":"Listening and Speaking","3":"Listening and Speaking","4a":"Listening and Speaking","4b":"Listening and Speaking","5":"Listening and Speaking"},
+"7:U9L2":{"1a":"Reading","1b":"Reading","2":"Reading","3":"Reading","4":"Reading"},
+"7:U9L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4":"Grammar","5":"Grammar","6":"Grammar","7":"Grammar"},
+"7:U9L4":{"1":"Writing","2":"Writing","3a":"Writing","3b":"Writing","4a":"Writing","4b":"Writing","5":"Writing"},
+"7:U10L1":{"1a":"Listening and Speaking","1b":"Listening and Speaking","1c":"Listening and Speaking","2a":"Listening and Speaking","2b":"Listening and Speaking","2c":"Listening and Speaking","3a":"Listening and Speaking","3b":"Listening and Speaking"},
+"7:U10L2":{"1":"Reading","2a":"Reading","2b":"Reading","2c":"Reading","2d":"Reading","2e":"Reading"},
+"7:U10L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4":"Grammar","5":"Grammar","6":"Grammar"},
+"7:U10L4":{"1":"Writing","2a":"Writing","2b":"Writing"},
+"7:U11L1":{"2":"Vocabulary","3":"Vocabulary","4a":"Listening and Speaking","4b":"Listening and Speaking","5":"Listening and Speaking"},
+"7:U11L2":{"1":"Reading","2":"Reading","3":"Reading","4":"Reading"},
+"7:U11L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4":"Grammar","5a":"Grammar","5b":"Grammar","5c":"Grammar"},
+"7:U11L4":{"1":"Writing","2":"Writing","3":"Writing","4":"Writing"},
+"7:U12L1":{"1a":"Listening and Speaking","1b":"Listening and Speaking","1c":"Listening and Speaking","2a":"Listening and Speaking","2b":"Listening and Speaking","2c":"Listening and Speaking","3a":"Listening and Speaking","3b":"Listening and Speaking","4a":"Listening and Speaking","4b":"Listening and Speaking"},
+"7:U12L2":{"1":"Reading","2":"Reading","3":"Reading","4a":"Reading","4b":"Reading","4c":"Reading"},
+"7:U12L3":{"1":"Grammar","2":"Grammar","3":"Grammar","4":"Grammar","5":"Grammar"},
+"7:U12L4":{"1a":"Writing","1b":"Writing","2a":"Writing","2b":"Writing","2c":"Writing","3a":"Writing","3b":"Writing"}
+};
 function steppedSectionFor(grade,lid,exList,exId){
+  /* G7 book-section table first: G7 ids are bare numbers, so
+     the single-letter rules below cannot apply to them. An
+     exercise absent from the table (unprovable) falls through
+     to those rules and then to the activity label. */
+  const bk=(STEPPED_BOOK_SECTIONS[String(grade)+":"+lid]||{})[String(exId||"")];
+  if(bk)return bk;
   const m=/^([A-Za-z])(\d)/.exec(String(exId||""));
   if(!m)return null;
   const prefix=m[1];
