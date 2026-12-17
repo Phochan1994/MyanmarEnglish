@@ -1,0 +1,76 @@
+{
+  "background_color": "#f4f7f3",
+  "categories": [
+    "education",
+    "books",
+    "reference"
+  ],
+  "description": "Sayar English — Grade 1–7 နှင့် Grade 10 Myanmar English Textbook သင်ခန်းစာများ၊ ဗီဒီယို၊ လေ့ကျင့်ခန်းများ နှင့် Grammar Center — Free Myanmar English textbook lessons, videos, exercises and Grammar Center.",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-maskable-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "144x144",
+      "src": "/icon-144.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "lang": "my",
+  "name": "Sayar English — Grade 1–7 နှင့် Grade 10 English Lessons",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Sayar English",
+  "shortcuts": [
+    {
+      "name": "သင်ခန်းစာများ — Lessons",
+      "short_name": "Lessons",
+      "url": "/#/lessons",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ပင်မ — Home",
+      "short_name": "Home",
+      "url": "/#/home",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "start_url": "/",
+  "theme_color": "#0a5c45"
+}
