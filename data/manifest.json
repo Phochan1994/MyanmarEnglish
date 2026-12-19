@@ -1,8 +1,15 @@
 {
   "generatedFrom": "index.full.html",
+  "buildId": "d92042a9be0b",
   "index": {
-    "bytes": 234923,
-    "md5": "6023423479c3b9d58f9534d1933fbba5"
+    "bytes": 235556,
+    "md5": "fa880e4434c2acc91121e1993033d24e"
+  },
+  "sw": {
+    "file": "sw.js",
+    "bytes": 9396,
+    "md5": "70f153123646d6431253bb9505706622",
+    "buildId": "d92042a9be0b"
   },
   "files": {
     "g1": {

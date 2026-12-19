@@ -2571,6 +2571,17 @@ function pickGrade(){
 }
 var grade=pickGrade();
 window.__FORCE_GRADE=grade;
+/* Phase 2 Step 3: register the service worker (generated /sw.js, scope /).
+   Kept in this loader template so the artifact source stays clean.
+   Index is network-first in the SW, so registration can never mask a
+   deploy. Failure is swallowed: the site must work exactly as before
+   without a SW. No force-reload on update, ever. */
+if("serviceWorker" in navigator && (window.location.protocol==="https:" ||
+    window.location.hostname==="localhost" || window.location.hostname==="127.0.0.1")){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
+  });
+}
 try{ document.documentElement.setAttribute("data-grade",String(grade)); }catch(e){}
 /* v486 diagnostic: capture runtime errors BEFORE loading any chunk so a
    real-browser failure is visible on-page (automation browser showed the
