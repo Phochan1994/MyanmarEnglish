@@ -1222,6 +1222,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
    vocabulary) are read with the BEST English voice from the browser
    (female/male pair by character).
    Myanmar explanations are shown as TEXT only — no audio. */
+let sb=null;
+let sbForceNoVoice=false;
 let ttsRate=store.get("g6_ttsRate",1); if([0.7,1,1.25].indexOf(ttsRate)<0)ttsRate=1;
 const SPEAK_BLOCKS={}; let speakSeq=0;
 const TTS={lines:[],idx:-1,block:null,token:0,paused:false,active:false,voices:[],enVoices:[],enBest:null,enFemale:null,enMale:null,voicesReady:false,voiceConfirmed:false,current:null,loadStartedAt:0,anchor:null};
@@ -4909,6 +4911,8 @@ function setMetaForView(view){
   const e=M[view]||[META_HOME_TITLE,META_HOME_DESC];
   setPageMeta(e[0],e[1]);
 }
+const LP_KEY="lp_plans";
+let lpEditingId=null;
 function go(view){
   if(typeof stopAllAudio==="function")stopAllAudio(); else if(typeof ttsStop==="function")ttsStop();
   VIEWS.forEach(v=>{const el=document.getElementById("view-"+v);if(el)el.classList.toggle("active",v===view)});
@@ -8632,8 +8636,6 @@ function renderGameBests(){
   if(wmB)wmB.textContent=mt.plays?("🏆 အကောင်းဆုံး: "+mt.best+" မှတ် · ကစားဖူး "+mt.plays+" ပွဲ"):"";
 }
 /* ---------- 🐝 Spelling Bee ---------- */
-let sb=null;
-let sbForceNoVoice=false;
 function sbPlay(rate){ if(sb&&sb.list[sb.idx])speakWordAtRate(sb.list[sb.idx][0],rate,document.getElementById("sbStage")); }
 function startSpelling(list,isRetry){
   let round=list&&list.length?list.slice():shuffle(gameVocabPool(+sbUnitSel.value)).slice(0,10);
@@ -9206,8 +9208,6 @@ function renderTG(){
    skKey (one teacher teaches many grades; each plan carries its own
    grade). No API keys anywhere in a plan (the schema has no key field).
    Print reuses the Paper Builder #printOnly preview pattern (L7224). */
-const LP_KEY="lp_plans";
-let lpEditingId=null;
 function lpLoad(){try{const o=JSON.parse(localStorage.getItem(LP_KEY)||"");if(o&&o.v===1&&Array.isArray(o.plans))return o.plans;}catch(e){}return[];}
 function lpSaveAll(plans){try{localStorage.setItem(LP_KEY,JSON.stringify({v:1,plans:plans}));return true;}catch(e){return false;}}
 function lpNewId(){return "lp_"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
