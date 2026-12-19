@@ -2572,6 +2572,41 @@ function pickGrade(){
 var grade=pickGrade();
 window.__FORCE_GRADE=grade;
 try{ document.documentElement.setAttribute("data-grade",String(grade)); }catch(e){}
+/* v486 diagnostic: capture runtime errors BEFORE loading any chunk so a
+   real-browser failure is visible on-page (automation browser showed the
+   static shell with no error surface). Banner stays until app-ready. */
+var __diagErrors=[], __diagDataLoaded=false, __diagAppLoaded=false, __diagDone=false, __diagTimer=null;
+function __diagStage(){ return "grade="+grade+"; chunks loaded: data=" + (__diagDataLoaded?"yes":"no") + " app=" + (__diagAppLoaded?"yes":"no"); }
+function __diagShow(){
+  if(__diagDone) return;
+  showBanner();
+  banner.setAttribute("style","position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#7f1d1d;color:#fff;text-align:center;padding:10px 14px;font-size:15px;word-break:break-word");
+  banner.innerHTML="";
+  var msg=document.createElement("span");
+  msg.textContent=__diagErrors.length ? __diagErrors.join(" | ") + " (" + __diagStage() + ")"
+    : "No JS error captured; app not ready after 60s; " + __diagStage();
+  var btn=document.createElement("button");
+  btn.type="button"; btn.textContent="ပြန်ကြိုးစားရန် / Retry";
+  btn.setAttribute("style","margin-left:8px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#7f1d1d;font-weight:700;cursor:pointer");
+  btn.addEventListener("click",function(){ location.reload(); });
+  banner.appendChild(msg); banner.appendChild(btn);
+}
+window.addEventListener("error",function(e){
+  if(__diagDone) return;
+  var t=e && e.target;
+  if(t && t!==window && (t.src||t.href)){ __diagErrors.push("Resource error: "+(t.src||t.href)); }
+  else __diagErrors.push(String((e&&e.message)||"unknown error")+" @ "+String((e&&e.filename)||"?")+":"+
+    String((e&&e.lineno)||"?")+":"+String((e&&e.colno)||"?")+
+    ((e&&e.error&&e.error.stack)?" :: "+String(e.error.stack).slice(0,500):""));
+  __diagShow();
+},true);
+window.addEventListener("unhandledrejection",function(e){
+  if(__diagDone) return;
+  var r=e&&e.reason;
+  __diagErrors.push("Unhandled rejection: "+String((r&&r.message)||r||"unknown")+
+    ((r&&r.stack)?" :: "+String(r.stack).slice(0,500):""));
+  __diagShow();
+});
 function load(src){
   return new Promise(function(resolve,reject){
     var s=document.createElement("script"); s.src=src; s.async=false;
@@ -2587,21 +2622,36 @@ window.__loadGrammar=function(){
 var banner=document.createElement("div");
 banner.id="splitLoading";
 banner.setAttribute("style","position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#1b4332;color:#fff;text-align:center;padding:10px 14px;font-size:15px");
-banner.textContent="Grade "+grade+" သင်ခန်းစာများ တင်နေပါတယ်… Loading Grade "+grade+" lessons…";
+function __diagLoadingText(){
+  if(__diagErrors.length) return;
+  banner.textContent="Grade "+grade+" သင်ခန်းစာများ တင်နေပါတယ်… Loading Grade "+grade+" lessons… ("+__diagStage()+")";
+}
+__diagLoadingText();
 function showBanner(){ if(document.body && !banner.parentNode) document.body.appendChild(banner); }
 if(document.body) showBanner(); else document.addEventListener("DOMContentLoaded",showBanner);
-load(FILES["g"+grade]).then(function(){ return load(FILES.app); }).then(function(){
-  if(banner.parentNode) banner.parentNode.removeChild(banner);
+/* App-ready poll: banner is removed ONLY when statVocab is populated.
+   A captured error shows red immediately but polling continues, so a
+   non-fatal error does not block a working app; a fatal one stays visible. */
+var __diagStart=Date.now();
+__diagTimer=setInterval(function(){
+  if(__diagDone){ clearInterval(__diagTimer); return; }
+  var el=document.getElementById("statVocab");
+  var txt=el?String(el.textContent||"").trim():"";
+  if(txt && txt!=="–"){
+    __diagDone=true; clearInterval(__diagTimer);
+    if(banner.parentNode) banner.parentNode.removeChild(banner);
+    return;
+  }
+  if(Date.now()-__diagStart>=60000){ clearInterval(__diagTimer); __diagShow(); }
+},500);
+load(FILES["g"+grade]).then(function(){
+  __diagDataLoaded=true; __diagLoadingText();
+  return load(FILES.app);
+}).then(function(){
+  __diagAppLoaded=true; __diagLoadingText();
 }).catch(function(err){
-  showBanner();
-  banner.innerHTML="";
-  var msg=document.createElement("span");
-  msg.textContent="သင်ခန်းစာ data တင်မရပါ — Internet စစ်ပြီး ပြန်ကြိုးစားပါ။ ";
-  var btn=document.createElement("button");
-  btn.type="button"; btn.textContent="ပြန်ကြိုးစားရန် / Retry";
-  btn.setAttribute("style","margin-left:8px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#1b4332;font-weight:700;cursor:pointer");
-  btn.addEventListener("click",function(){ location.reload(); });
-  banner.appendChild(msg); banner.appendChild(btn);
+  __diagErrors.push("သင်ခန်းစာ data တင်မရပါ — Internet စစ်ပြီး ပြန်ကြိုးစားပါ။ "+String((err&&err.message)||err));
+  __diagShow();
 });
 })();
 </script>
