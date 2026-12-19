@@ -1,0 +1,59 @@
+{
+  "generatedFrom": "index.full.html",
+  "index": {
+    "bytes": 232442,
+    "md5": "665e6b51503ec906c54f0ea75f53a1ee"
+  },
+  "files": {
+    "g1": {
+      "file": "data/g1.1becd5c5f8.js",
+      "bytes": 877257,
+      "md5": "1becd5c5f8ed5811b42f204f2bd6c5d9"
+    },
+    "g10": {
+      "file": "data/g10.3158a7728d.js",
+      "bytes": 1594326,
+      "md5": "3158a7728d661ea71a0089ad55bbec99"
+    },
+    "g2": {
+      "file": "data/g2.5bd2c22f5e.js",
+      "bytes": 1065225,
+      "md5": "5bd2c22f5e1578ced289342c781f41b5"
+    },
+    "g3": {
+      "file": "data/g3.79b35ce979.js",
+      "bytes": 803715,
+      "md5": "79b35ce9796cbcfd8fcfe508f4d1449b"
+    },
+    "g4": {
+      "file": "data/g4.eb378184fe.js",
+      "bytes": 1145524,
+      "md5": "eb378184fe17306be6a3b2bddd892e84"
+    },
+    "g5": {
+      "file": "data/g5.8c36d99b5c.js",
+      "bytes": 398595,
+      "md5": "8c36d99b5cb3c2bad6eec135d9db9d98"
+    },
+    "g6": {
+      "file": "data/g6.8bc5c15ec5.js",
+      "bytes": 546438,
+      "md5": "8bc5c15ec5b949465af0e51b306adf05"
+    },
+    "g7": {
+      "file": "data/g7.66caa39478.js",
+      "bytes": 1586297,
+      "md5": "66caa394780b38a46275b730ab81bec9"
+    },
+    "grammar": {
+      "file": "data/grammar.db03a0a996.js",
+      "bytes": 688617,
+      "md5": "db03a0a9963439a88eef9c6ffa5f0c28"
+    },
+    "app": {
+      "file": "data/app.ced8cb6c9a.js",
+      "bytes": 1260113,
+      "md5": "ced8cb6c9a3c4923ba8ecb1a01ccecbf"
+    }
+  }
+}
