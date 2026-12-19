@@ -1,15 +1,15 @@
 {
   "generatedFrom": "index.full.html",
-  "buildId": "8dae20755b81",
+  "buildId": "0f9dcd35a4a2",
   "index": {
-    "bytes": 235568,
-    "md5": "18ee66cce8f153df08cc75c646e88822"
+    "bytes": 236316,
+    "md5": "8e342bf543289f44ddb2e8f8b629144b"
   },
   "sw": {
     "file": "sw.js",
-    "bytes": 9396,
-    "md5": "faec2106acf6e1dd6c3f3607b5f52b9e",
-    "buildId": "8dae20755b81"
+    "bytes": 9924,
+    "md5": "39eac2f246c0a4290002f7ad96488c83",
+    "buildId": "0f9dcd35a4a2"
   },
   "files": {
     "g1": {
@@ -62,5 +62,57 @@
       "bytes": 1260116,
       "md5": "457af624f70456814b4d6beab7e690e4"
     }
-  }
+  },
+  "phase3": [
+    {
+      "file": "grade-1/index.html",
+      "bytes": 7853,
+      "md5": "4efc98589891fe4093fc738c705ddb42"
+    },
+    {
+      "file": "grade-2/index.html",
+      "bytes": 7907,
+      "md5": "917a834482a21f99aa06c97f809705f3"
+    },
+    {
+      "file": "grade-3/index.html",
+      "bytes": 7943,
+      "md5": "7bac5dc803d773f9b8ce0a5e2149b85e"
+    },
+    {
+      "file": "grade-4/index.html",
+      "bytes": 8386,
+      "md5": "24daf4441684676dfb5b179ea649ace1"
+    },
+    {
+      "file": "grade-5/index.html",
+      "bytes": 7563,
+      "md5": "5ace6bad7d9b7c066f0854dfe80cdfab"
+    },
+    {
+      "file": "grade-6/index.html",
+      "bytes": 9114,
+      "md5": "a5ee611ced02da96c2bd1ddb2df3fcc6"
+    },
+    {
+      "file": "grade-7/index.html",
+      "bytes": 9161,
+      "md5": "4aef6654c2880d11e39f4d5364e07d6b"
+    },
+    {
+      "file": "grade-10/index.html",
+      "bytes": 8616,
+      "md5": "35c90cc94aed2d7395e6f50a8537f0d7"
+    },
+    {
+      "file": "sitemap.xml",
+      "bytes": 587153,
+      "md5": "b06eccf10a32a28a513abaea8b0f1630"
+    },
+    {
+      "file": "robots.txt",
+      "bytes": 76,
+      "md5": "64dea29c2761e95811c8e0da0b1f5b03"
+    }
+  ]
 }

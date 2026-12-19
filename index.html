@@ -2587,6 +2587,19 @@ try{ document.documentElement.setAttribute("data-grade",String(grade)); }catch(e
    real-browser failure is visible on-page (automation browser showed the
    static shell with no error surface). Banner stays until app-ready. */
 var __diagErrors=[], __diagDataLoaded=false, __diagAppLoaded=false, __diagDone=false, __diagTimer=null;
+/* Phase 3 privacy-safe local error log: last 20 errors in localStorage
+   only (time, grade, truncated message). No network, no personal data,
+   no third-party service. Readable later via localStorage
+   'sayar_error_log' for support/debugging on the student's own device. */
+function __errLog(msg){
+  try{
+    var key="sayar_error_log", log=[];
+    try{ log=JSON.parse(localStorage.getItem(key)||"[]"); if(!Array.isArray(log)) log=[]; }catch(e){ log=[]; }
+    log.push({t:new Date().toISOString(), grade:grade, msg:String(msg).slice(0,300)});
+    if(log.length>20) log=log.slice(log.length-20);
+    localStorage.setItem(key, JSON.stringify(log));
+  }catch(e){}
+}
 function __diagStage(){ return "grade="+grade+"; chunks loaded: data=" + (__diagDataLoaded?"yes":"no") + " app=" + (__diagAppLoaded?"yes":"no"); }
 function __diagShow(){
   if(__diagDone) return;
@@ -2603,19 +2616,23 @@ function __diagShow(){
   banner.appendChild(msg); banner.appendChild(btn);
 }
 window.addEventListener("error",function(e){
-  if(__diagDone) return;
-  var t=e && e.target;
-  if(t && t!==window && (t.src||t.href)){ __diagErrors.push("Resource error: "+(t.src||t.href)); }
-  else __diagErrors.push(String((e&&e.message)||"unknown error")+" @ "+String((e&&e.filename)||"?")+":"+
+  var t=e && e.target, msg;
+  if(t && t!==window && (t.src||t.href)){ msg="Resource error: "+(t.src||t.href); }
+  else msg=String((e&&e.message)||"unknown error")+" @ "+String((e&&e.filename)||"?")+":"+
     String((e&&e.lineno)||"?")+":"+String((e&&e.colno)||"?")+
-    ((e&&e.error&&e.error.stack)?" :: "+String(e.error.stack).slice(0,500):""));
+    ((e&&e.error&&e.error.stack)?" :: "+String(e.error.stack).slice(0,500):"");
+  __errLog(msg);
+  if(__diagDone) return;
+  __diagErrors.push(msg);
   __diagShow();
 },true);
 window.addEventListener("unhandledrejection",function(e){
-  if(__diagDone) return;
   var r=e&&e.reason;
-  __diagErrors.push("Unhandled rejection: "+String((r&&r.message)||r||"unknown")+
-    ((r&&r.stack)?" :: "+String(r.stack).slice(0,500):""));
+  var msg="Unhandled rejection: "+String((r&&r.message)||r||"unknown")+
+    ((r&&r.stack)?" :: "+String(r.stack).slice(0,500):"");
+  __errLog(msg);
+  if(__diagDone) return;
+  __diagErrors.push(msg);
   __diagShow();
 });
 function load(src){
@@ -2661,7 +2678,9 @@ load(FILES["g"+grade]).then(function(){
 }).then(function(){
   __diagAppLoaded=true; __diagLoadingText();
 }).catch(function(err){
-  __diagErrors.push("သင်ခန်းစာ data တင်မရပါ — Internet စစ်ပြီး ပြန်ကြိုးစားပါ။ "+String((err&&err.message)||err));
+  var msg="သင်ခန်းစာ data တင်မရပါ — Internet စစ်ပြီး ပြန်ကြိုးစားပါ။ "+String((err&&err.message)||err);
+  __errLog(msg);
+  __diagErrors.push(msg);
   __diagShow();
 });
 })();
