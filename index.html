@@ -1520,6 +1520,87 @@ body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm
 .v495-celebrate p{font-size:18px;font-weight:800;margin:6px 0 12px;line-height:1.6}
 .v495-celebrate .btn{min-height:56px;font-size:19px;padding:14px 26px;font-weight:800}
 @media(max-width:420px){.v495-bar{padding:8px}.v495-bar .btn{flex:1 1 auto}.v495-celebrate .btn{width:100%}}
+
+/* ===== v496 round 4: sticky fix, loading toast, More collapsed, home
+   first action, one big audio set + tap-sentence, exercise bottom nav,
+   offline clarity (Gemini+Claude re-consultation + live spot-check) ===== */
+/* 1) ONE sticky layer on lesson/exercise pages: the fixed-height
+   .lesson-topbar only. The lesson pill panel (.sec-nav) is static now,
+   so pills/sentences can never slide under a second sticky bar.
+   z-index audit: topbar 45 < sidebar 60 < bottom nav 70 < TTS bar 80
+   < focus panel 95 < loading banner 9999. */
+:root{--v496-topbar-h:64px}
+html{scroll-padding-top:calc(var(--v496-topbar-h) + 12px)}
+.lesson-topbar{position:sticky;top:0;z-index:45;height:var(--v496-topbar-h);min-height:var(--v496-topbar-h);max-height:var(--v496-topbar-h);padding:6px 10px;overflow:hidden}
+.lesson-topbar .lt-back{min-width:48px;min-height:48px;height:48px;flex:none}
+.lesson-topbar .lt-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.sec-nav{position:static;top:auto;z-index:auto}
+#readerDetail section[id^="sec-"],#readerDetail .step-view,#exDetail .ex-page,.tb-ex-block,.tb-ex-card,.speaker-card,.dlg-card{scroll-margin-top:calc(var(--v496-topbar-h) + 12px)}
+@media(max-width:767px){:root{--v496-topbar-h:60px}.lesson-topbar{gap:8px;padding:6px 8px}.lesson-topbar .lt-title{font-size:15px}}
+/* 3) More collapsed by default everywhere: sidebar list lives in a
+   closed details.nav-more (focus-menu .fm-more already was);
+   only the 5 main items + the More button show until tapped. */
+.nav-more{border:none;padding:0;margin:0;background:transparent}
+.nav-more summary{min-height:48px;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:800;cursor:pointer;list-style:none;border-radius:12px}
+.nav-more summary::-webkit-details-marker{display:none}
+.nav-more summary:hover{background:var(--surface2)}
+.nav-more .nav-item{width:100%}
+/* 4) Home first action: Continue Learning first, Install below it and
+   dismissible; header stats cut to child-useful pills (lesson count +
+   done count; the rest stay in Progress/More); smaller phone banner. */
+.v496-stat-extra{display:none!important}
+.continue-card{border-width:3px}
+.continue-card .btn{min-height:56px;font-size:18px;padding:12px 26px}
+.pwa-card{position:relative}
+.pwa-dismiss{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;font-weight:700;cursor:pointer;padding:6px 12px}
+@media(max-width:767px){
+  header.top{padding:10px 0 8px}
+  header.top h1{font-size:22px}
+  header.top p{font-size:14px;margin:2px 0 8px;line-height:1.55}
+  .home-hero img{height:118px;object-fit:cover}
+  .home-hero-cap{font-size:13.5px;margin-bottom:10px}
+  .pwa-card{padding:14px}
+  .pwa-card-icon{width:52px;height:52px}
+}
+/* 5) Audio: ONE obvious set — very large Play (>=64px) + Slow + Repeat
+   (+ Repeat-after-me mode toggle). Per-sentence Listen buttons are
+   replaced by tapping the sentence/card itself (speaker hint shown);
+   the hidden button stays in the DOM so LR_SEGMENTS stamps, highlight
+   binding and the v495 loading/failure states keep working. */
+.dlg-playbtn{width:72px;height:72px;min-width:72px;min-height:72px;font-size:30px;flex:none}
+.dlg-player{gap:14px}
+.dlg-foot{gap:10px}
+.dlg-foot .btn{min-height:56px;flex:1 1 140px;font-size:16px;padding:12px 16px}
+.dlg-foot .btn[aria-pressed="true"]{background:var(--accent);color:#231a05;border-color:var(--accent)}
+.speaker-card.v496-tap,.intro-card.v496-tap,.tts-line.v496-tap{cursor:pointer}
+.speaker-card.v496-tap .spk-play,.intro-card.v496-tap .intro-listen,.tts-line.v496-tap .tts-play{display:none!important}
+.v496-tap-hint{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:800;color:var(--brand-dark);font-size:15px}
+.speaker-card.v496-tap:focus-visible,.intro-card.v496-tap:focus-visible,.tts-line.v496-tap:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.speaker-card.lr-act,.tts-line.playing{box-shadow:0 0 0 3px #FFB020,0 6px 16px rgba(0,0,0,.18)}
+.v496-ram-status{display:block;margin:8px 0 0;font-weight:800;font-size:15.5px;line-height:1.6}
+/* 6) Exercise page: long English alt-text caption under pictures is
+   not shown (alt attribute kept for screen readers); consistent
+   5+More bottom nav instead of the lone Menu button in focus mode;
+   large fixed Prev/Next above the bottom nav on phones; compact
+   text-size / translation / offline controls row. */
+.ex-pic-fig figcaption,.spk-pic figcaption{display:none!important}
+body.ex-focus #focusMenuBtn{display:none!important}
+body.ex-focus nav.mainnav{display:block!important;position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;z-index:70;border-top:1px solid var(--line);border-bottom:none;border-right:none;background:var(--surface);padding:0 0 env(safe-area-inset-bottom);overflow:visible;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+body.ex-focus .mainnav .nav-brand,body.ex-focus .nav-extra{display:none!important}
+body.ex-focus .nav-items{display:flex;flex-direction:row;flex-wrap:nowrap;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));max-width:none;margin:0}
+body.ex-focus .nav-item{flex:1 1 0;width:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:4px 0;font-size:12.5px;line-height:1.3;text-align:center;border-radius:10px;border:none;background:transparent;color:var(--ink)}
+body.ex-focus .nav-item .nav-ico{font-size:20px;line-height:1.2}
+body.ex-focus .nav-item[aria-selected="true"]{background:var(--brand);color:#fff}
+body.ex-focus .wrap{padding-bottom:190px}
+.v495-bar{padding:8px 10px;gap:6px;margin:8px 0}
+.v495-bar .btn{min-height:44px;padding:8px 12px;font-size:14.5px}
+.v495-badge{font-size:14.5px}
+.step-bar .btn{min-height:56px;flex:1 1 130px;font-size:16px}
+@media(max-width:767px){
+  #exDetail .ex-nav,#extraDetail .ex-nav{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:65;display:flex;gap:10px;flex-wrap:nowrap;margin:0;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  #exDetail .ex-nav a,#extraDetail .ex-nav a{flex:1 1 0;min-height:56px;font-size:16px;justify-content:center;text-align:center}
+  .v495-bar .btn{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
@@ -1528,13 +1609,13 @@ body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm
     <h1>Sayar English</h1>
     <p id="hdrSub">Grade 6 English — Unit 1–12 + Review 1–4။ သင်ခန်းစာဖတ်ရန်၊ စကားလုံးကျက်ရန်၊ လေ့ကျင့်ရန်နဲ့ စာမေးပွဲဖြေရန် တစ်နေရာတည်းမှာ ရပါတယ်။</p>
     <div class="stats">
-      <div class="stat"><b id="statUnits">12</b> Unit</div>
+      <div class="stat v496-stat-extra"><b id="statUnits">12</b> Unit</div>
       <div class="stat"><b id="statLessons">52</b> Unit သင်ခန်းစာ</div>
-      <div class="stat"><b id="statEntries">52</b> သင်ခန်းစာ အားလုံး</div>
-      <div class="stat"><b id="statVocab">–</b> စကားလုံး</div>
-      <div class="stat"><b id="statQ">–</b> မေးခွန်း</div>
+      <div class="stat v496-stat-extra"><b id="statEntries">52</b> သင်ခန်းစာ အားလုံး</div>
+      <div class="stat v496-stat-extra"><b id="statVocab">–</b> စကားလုံး</div>
+      <div class="stat v496-stat-extra"><b id="statQ">–</b> မေးခွန်း</div>
       <div class="stat">ဖြေပြီး <b id="statDone">0</b></div>
-      <div class="stat" title="Bookmark မှတ်ထားသော အရေအတွက်">🔖 Bookmark: <b id="statBm">0</b></div>
+      <div class="stat v496-stat-extra" title="Bookmark မှတ်ထားသော အရေအတွက်">🔖 Bookmark: <b id="statBm">0</b></div>
     </div>
     <div class="row" style="margin-top:12px">
       <button type="button" class="grade-chip" id="hdrGradeChip" data-goto="gradepicker" aria-label="အတန်း ရွေးရန် စာမျက်နှာ ဖွင့်ရန်" title="အတန်း ရွေးရန် / ပြောင်းရန်">📘 Grade 6 · အတန်း ရွေးရန် ▾</button>
@@ -1553,7 +1634,7 @@ body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm
     <button class="nav-item" role="tab" data-nav="more" aria-selected="false"><span class="nav-ico">☰</span> နောက်ထပ်</button>
   </div>
   <div class="nav-extra">
-    <div class="nav-label">နောက်ထပ်</div>
+    <details class="nav-more"><summary>☰ နောက်ထပ် (More)</summary>
     <button class="nav-item" data-goto="exam">📝 စာမေးပွဲ</button>
     <button class="nav-item" data-goto="paper">👩‍🏫 ဆရာ — မေးခွန်းစာရွက်</button>
     <button class="nav-item" data-goto="teachercenter">🏫 ဆရာစင်တာ</button>
@@ -1563,6 +1644,7 @@ body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm
     <button class="nav-item" data-goto="camera">📷 Camera Solver</button>
     <button class="nav-item" data-goto="settings">⚙️ ဆက်တင်</button>
     <button class="nav-item" data-goto="about">ℹ️ About / အကူအညီ</button>
+    </details>
   </div>
 </nav>
 <button type="button" id="focusMenuBtn" aria-label="Menu ဖွင့်ရန်" aria-expanded="false">☰ Menu</button>
@@ -1592,7 +1674,9 @@ body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm
 <section class="view active" id="view-home">
   <figure class="home-hero"><img src="/images/shell/home-hero.webp" alt="Children learning English in a classroom with their teacher illustration" width="1248" height="832" decoding="async" fetchpriority="high" /></figure>
   <p class="home-hero-cap">📚 Grade 1–7 နှင့် Grade 10 — Myanmar English Textbook သင်ခန်းစာများ</p>
+  <div class="continue-card" id="continueCard"></div>
   <div class="pwa-card" id="pwaInstallCard" aria-label="ဖုန်းမှာ App အဖြစ် သွင်းရန်">
+    <button type="button" class="pwa-dismiss" id="pwaDismissBtn" aria-label="App သွင်းရန် ကတ်ကို ပိတ်ရန်">✕ နောက်မှ</button>
     <img class="pwa-card-icon" src="/images/shell/icon-192.png" alt="Sayar English app icon" width="72" height="72" loading="lazy" decoding="async" />
     <div class="pwa-card-body">
       <h2>📲 ဖုန်းမှာ App အဖြစ် သွင်းထားပါ</h2>
@@ -1634,7 +1718,6 @@ body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm
     <button type="button" class="btn support-btn" data-support-open aria-label="Sayar English ကို အားပေးပါ">အားပေးပါ ❤️</button>
     <p class="support-sub">အခမဲ့ သင်ခန်းစာများ ဆက်လက်လည်ပတ်နိုင်အောင်</p>
   </div>
-  <div class="continue-card" id="continueCard"></div>
   <div class="card wotd-card" id="wotdCard" aria-label="နေ့စဉ် စကားလုံး"></div>
   <h2>ဘာလေ့လာမလဲ?</h2>
   <p class="sub">လုပ်ချင်တာကို တစ်ခုရွေးပါ။ ကျန်တဲ့ ကိရိယာတွေကို “နောက်ထပ်” ထဲမှာ စုထားပါတယ်။</p>
@@ -2660,7 +2743,7 @@ body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm
 (function(){
 "use strict";
 var GRADE_META={grades:[1,2,3,4,5,6,7,10]};
-var FILES={"app":"/data/app.4193511f73.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
+var FILES={"app":"/data/app.f0e68f2593.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
 window.GRADE_META=GRADE_META; window.__DATA_FILES=FILES;
 function pickGrade(){
   var h=window.location.hash||"", m;
@@ -2700,15 +2783,13 @@ function __errLog(msg){
     localStorage.setItem(key, JSON.stringify(log));
   }catch(e){}
 }
-function __diagStage(){ return "grade="+grade+"; chunks loaded: data=" + (__diagDataLoaded?"yes":"no") + " app=" + (__diagAppLoaded?"yes":"no"); }
 function __diagShow(){
   if(__diagDone) return;
   showBanner();
   banner.setAttribute("style","position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#7f1d1d;color:#fff;text-align:center;padding:10px 14px;font-size:15px;word-break:break-word");
   banner.innerHTML="";
   var msg=document.createElement("span");
-  msg.textContent=__diagErrors.length ? __diagErrors.join(" | ") + " (" + __diagStage() + ")"
-    : "No JS error captured; app not ready after 60s; " + __diagStage();
+  msg.textContent="⚠️ စာမျက်နှာ တင်မရပါ — Internet ကို စစ်ပြီး ပြန်ကြိုးစားပါ။";
   var btn=document.createElement("button");
   btn.type="button"; btn.textContent="ပြန်ကြိုးစားရန် / Retry";
   btn.setAttribute("style","margin-left:8px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#7f1d1d;font-weight:700;cursor:pointer");
@@ -2752,7 +2833,7 @@ banner.id="splitLoading";
 banner.setAttribute("style","position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#1b4332;color:#fff;text-align:center;padding:10px 14px;font-size:15px");
 function __diagLoadingText(){
   if(__diagErrors.length) return;
-  banner.textContent="Grade "+grade+" သင်ခန်းစာများ တင်နေပါတယ်… Loading Grade "+grade+" lessons… ("+__diagStage()+")";
+  banner.textContent="Grade "+grade+" သင်ခန်းစာများ တင်နေပါတယ်… ခဏစောင့်ပါ။";
 }
 __diagLoadingText();
 function showBanner(){ if(document.body && !banner.parentNode) document.body.appendChild(banner); }
@@ -2776,10 +2857,12 @@ load(FILES["g"+grade]).then(function(){
   __diagDataLoaded=true; __diagLoadingText();
   return load(FILES.app);
 }).then(function(){
-  __diagAppLoaded=true; __diagLoadingText();
+  __diagAppLoaded=true; __diagDone=true;
+  if(__diagTimer)clearInterval(__diagTimer);
+  if(banner.parentNode)banner.parentNode.removeChild(banner);
 }).catch(function(err){
-  var msg="သင်ခန်းစာ data တင်မရပါ — Internet စစ်ပြီး ပြန်ကြိုးစားပါ။ "+String((err&&err.message)||err);
-  __errLog(msg);
+  var msg="သင်ခန်းစာ data တင်မရပါ — Internet စစ်ပြီး ပြန်ကြိုးစားပါ။";
+  __errLog(msg+" "+String((err&&err.message)||err));
   __diagErrors.push(msg);
   __diagShow();
 });

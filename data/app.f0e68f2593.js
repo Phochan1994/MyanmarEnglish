@@ -10098,3 +10098,232 @@ applyMm();scan();
 window.__v495={downloadUnit:downloadUnit,unitMedia:unitMedia,hostMedia:hostMedia,
   cachedCount:cachedCount,setFs:setFs,curFs:curFs,mmShown:mmShown,hasCaches:hasCaches};
 })();
+
+/* ===== v496 (AI-consulted usability round 4, Dec 20 2026) =====
+   Presentation/JS only — no content, data, audio or picture changes,
+   no locking, book audio only. 1) Install card dismissible (persisted).
+   2) Tap-the-sentence audio: speaker/intro/TTS cards play via their
+   existing hidden Listen button, so LR_SEGMENTS per-line windows,
+   highlight and v495 loading/failure states are untouched.
+   3) Repeat-after-me player mode on dialogue/audio cards: loop the
+   book track with a speaking pause. 4) Offline clarity: plain states,
+   MB size + mobile-data warning BEFORE download starts, % while
+   downloading, storage-full message; resume = cached files skipped. */
+(function(){
+"use strict";
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function fmtMB(b){if(!isFinite(b)||b<0)return "?";return (b/1048576).toFixed(b>=10485760?0:1)+" MB";}
+
+/* --- 1) Install card: dismissible, dismissal persisted --- */
+var INSTALL_KEY="sayar_install_dismissed";
+function installDismissed(){try{return localStorage.getItem(INSTALL_KEY)==="1";}catch(e){return false;}}
+function applyInstallDismiss(){
+  var card=document.getElementById("pwaInstallCard");
+  if(card&&installDismissed())card.style.display="none";
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("#pwaDismissBtn"):null;
+  if(!b)return;
+  try{localStorage.setItem(INSTALL_KEY,"1");}catch(err){}
+  applyInstallDismiss();
+});
+
+/* --- 2) Tap the sentence/card itself to play (speaker hint) --- */
+function markTap(card,btnSel,hintText){
+  if(!card||card.dataset.v496Tap)return;
+  var btn=card.querySelector(btnSel);
+  if(!btn)return;
+  card.dataset.v496Tap="1";
+  card.classList.add("v496-tap");
+  if(!card.hasAttribute("tabindex"))card.setAttribute("tabindex","0");
+  card.setAttribute("role","button");
+  var label=btn.getAttribute("aria-label");
+  if(label&&!card.hasAttribute("aria-label"))card.setAttribute("aria-label",label);
+  if(!card.querySelector(":scope > .v496-tap-hint")){
+    var hint=el("span","v496-tap-hint",hintText||"🔊 ဝါကျကို နှိပ်ရင် အသံဖွင့်ပါမယ်");
+    var tick=card.querySelector(":scope > .ex-tickrow");
+    if(tick)card.insertBefore(hint,tick);else card.appendChild(hint);
+  }
+}
+function scanTap(){
+  document.querySelectorAll(".speaker-card").forEach(function(c){markTap(c,".spk-play");});
+  document.querySelectorAll(".intro-card").forEach(function(c){markTap(c,".intro-listen","🔊 ကတ်ကို နှိပ်ရင် အသံဖွင့်ပါမယ်");});
+  document.querySelectorAll(".tts-line").forEach(function(c){markTap(c,".tts-play","🔊");});
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("button,a,input,select,textarea,label,summary"))return;
+  var card=e.target.closest?e.target.closest(".speaker-card.v496-tap,.intro-card.v496-tap,.tts-line.v496-tap"):null;
+  if(!card)return;
+  var btn=card.querySelector(".spk-play,.intro-listen,.tts-play");
+  if(btn)btn.click();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var card=e.target&&e.target.classList&&e.target.classList.contains("v496-tap")?e.target:null;
+  if(!card)return;
+  e.preventDefault();
+  var btn=card.querySelector(".spk-play,.intro-listen,.tts-play");
+  if(btn)btn.click();
+});
+
+/* --- 3) Repeat-after-me mode: loop book track + speaking pause --- */
+function ramStatus(card){
+  var st=card.querySelector(":scope > .v496-ram-status");
+  if(!st){st=el("span","v496-ram-status");st.setAttribute("role","status");card.appendChild(st);}
+  return st;
+}
+function scanRam(){
+  document.querySelectorAll("[data-dlg-card] .dlg-foot").forEach(function(foot){
+    if(foot.querySelector(".v496-ram")||!foot.querySelector(".dlg-replay"))return;
+    var card=foot.closest("[data-dlg-card]");
+    if(!card||!card.querySelector("audio"))return;
+    var b=el("button","btn ghost v496-ram","🎤 လိုက်ပြောရန် (Repeat after me)");
+    b.type="button";b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label","လိုက်ပြောရန် mode — အသံပြီးရင် ခဏရပ်ပြီး ကိုယ်တိုင် လိုက်ပြောရန်");
+    b.addEventListener("click",function(){
+      var a=card.querySelector("audio");
+      var on=b.getAttribute("aria-pressed")!=="true";
+      b.setAttribute("aria-pressed",on?"true":"false");
+      b.textContent=on?"🎤 လိုက်ပြောရန် mode ဖွင့်ထားပါတယ် ✓":"🎤 လိုက်ပြောရန် (Repeat after me)";
+      if(a)a.dataset.v496Ram=on?"1":"";
+      if(!on&&card._v496RamTimer){clearTimeout(card._v496RamTimer);card._v496RamTimer=null;}
+      ramStatus(card).textContent=on?"🎤 အသံကို နားထောင်ပြီး ပြီးသွားရင် ကိုယ်တိုင် လိုက်ပြောပါ — ပြီးရင် အသံ အစက ပြန်ဖွင့်ပေးပါမယ်။":"";
+    });
+    foot.appendChild(b);
+    var a=card.querySelector("audio");
+    if(a&&!a.dataset.v496RamBound){
+      a.dataset.v496RamBound="1";
+      a.addEventListener("ended",function(){
+        if(a.dataset.v496Ram!=="1")return;
+        ramStatus(card).textContent="🎤 အခု ကိုယ်တိုင် လိုက်ပြောပါ…";
+        if(card._v496RamTimer)clearTimeout(card._v496RamTimer);
+        card._v496RamTimer=setTimeout(function(){
+          card._v496RamTimer=null;
+          if(a.dataset.v496Ram!=="1"||!document.body.contains(card))return;
+          ramStatus(card).textContent="🎤 အသံကို နားထောင်ပြီး ပြီးသွားရင် ကိုယ်တိုင် လိုက်ပြောပါ — ပြီးရင် အသံ အစက ပြန်ဖွင့်ပေးပါမယ်။";
+          try{a.currentTime=0;}catch(err){}
+          var p=a.play();if(p&&p.catch)p.catch(function(){});
+        },4000);
+      });
+      var playBtn=card.querySelector(".dlg-playbtn");
+      if(playBtn)playBtn.addEventListener("click",function(){
+        if(card._v496RamTimer){clearTimeout(card._v496RamTimer);card._v496RamTimer=null;}
+      });
+    }
+  });
+}
+
+/* --- 4) Offline clarity: plain states + % + size/warning first --- */
+function plainBadge(badge){
+  var t=badge.textContent||"";
+  if(t.indexOf("Offline အဆင်သင့်")>=0||t.indexOf("Offline မရသေးပါ")>=0)return;
+  if(t.indexOf("Offline ရပါတယ်")>=0)badge.textContent=t.replace("Offline ရပါတယ်","Offline အဆင်သင့် (Ready offline)");
+  else if(t.indexOf("Internet လိုပါတယ်")>=0)badge.textContent=t.replace("Internet လိုပါတယ်","Offline မရသေးပါ (Not downloaded) — Internet လိုပါတယ်");
+}
+function addPct(status){
+  var t=status.textContent||"";
+  if(t.indexOf("%")>=0)return;
+  var m=/(\d+)\s*\/\s*(\d+)\s*ဖိုင်/.exec(t);
+  if(!m||!(+m[2]>0))return;
+  if(t.indexOf("Download လုပ်နေပါတယ်")<0&&t.indexOf("ရပ်နေပါတယ်")<0)return;
+  status.textContent=t+" · "+Math.round((+m[1])/(+m[2])*100)+"% ပြီးပါပြီ";
+}
+function scanOfflineText(){
+  document.querySelectorAll("[data-v495-badge]").forEach(plainBadge);
+  document.querySelectorAll(".v495-dl-status").forEach(addPct);
+  document.querySelectorAll("[data-v495-download]").forEach(function(b){
+    if(!b.disabled&&b.textContent.indexOf("✅")===0&&b.dataset.v496Confirmed!=="1")
+      b.textContent="⬇️ ဒီ Unit ကို Offline download";
+  });
+}
+function curUnit(){
+  var code=null;
+  try{var last=(typeof store!=="undefined")?store.get("g6_lastLesson",null):null;
+    if(last)code=last.code;}catch(e){}
+  var m=/unit-(\d+)/.exec(location.hash||"");
+  if(m)code="U"+m[1];
+  try{if(code&&typeof findUnit==="function")return findUnit(code);}catch(e){}
+  return null;
+}
+document.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-v495-download]"):null;
+  if(!btn||btn.disabled)return;
+  if(btn.dataset.v496Confirmed==="1"){delete btn.dataset.v496Confirmed;return;}
+  if(!window.__v495)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  var bar=btn.closest(".v495-bar");
+  var host=btn.closest("#readerDetail,#exDetail")||document.body;
+  var status=bar?bar.querySelector(".v495-dl-status"):null;
+  var cancelBtn=bar?bar.querySelector("[data-v495-cancel]"):null;
+  if(!status)return;
+  var urls=[];
+  try{urls=window.__v495.unitMedia(curUnit());}catch(err){}
+  if(!urls.length){try{urls=window.__v495.hostMedia(host);}catch(err){}}
+  if(!urls.length){status.textContent="ဒီ Unit မှာ download လုပ်စရာ အသံ/ပုံ မပါပါ။";return;}
+  if(!window.__v495.hasCaches()){
+    status.textContent="⚠️ ဒီ browser မှာ Offline download မရပါ — Chrome နဲ့ ဖွင့်ပြီး App သွင်းထားရင် ရပါတယ်။";return;
+  }
+  btn.disabled=true;
+  status.textContent="⬇️ Download အရွယ်အစား စစ်နေပါတယ်…";
+  var totalBytes=0,known=0,cached=0;
+  caches.open("sayar-media-v1").then(function(cache){
+    var chain=Promise.resolve();
+    urls.forEach(function(u){
+      chain=chain.then(function(){
+        return cache.match(u).then(function(hit){
+          if(hit){cached++;return null;}
+          return fetch(u,{method:"HEAD"}).then(function(r){
+            var len=+(r.headers.get("content-length")||0);
+            if(len>0){totalBytes+=len;known++;}
+          }).catch(function(){});
+        }).catch(function(){});
+      });
+    });
+    return chain;
+  }).then(function(){
+    var guard=Promise.resolve();
+    if(navigator.storage&&navigator.storage.estimate&&totalBytes>0){
+      guard=navigator.storage.estimate().then(function(est){
+        if(est&&est.quota&&(est.usage||0)+totalBytes>est.quota*0.9)throw "quota";
+      }).catch(function(err){if(err==="quota")throw err;});
+    }
+    return guard;
+  }).then(function(){
+    btn.disabled=false;
+    var sizeTxt=known?("ခန့်မှန်း "+fmtMB(totalBytes)):"အရွယ်အစား မသိရပါ";
+    var conn=navigator.connection||{};
+    var dataWarn=(conn.saveData||/2g/.test(conn.effectiveType||""))
+      ?"⚠️ Mobile data နဲ့ ဆိုရင် data အများကြီး ကုန်နိုင်ပါတယ် — Wi-Fi ရမှ download လုပ်တာ အကောင်းဆုံးပါ။"
+      :"Mobile data သုံးရင် data ကုန်နိုင်ပါတယ် — Wi-Fi နဲ့ download လုပ်တာ ပိုကောင်းပါတယ်။";
+    status.textContent="⬇️ Download မလုပ်ခင် စစ်ပါ — ဖိုင် "+urls.length+" ခု · "+sizeTxt
+      +(cached?" · ရပြီးသား "+cached+" ဖိုင် (ပြန်မယူပါ)":"")
+      +"။ "+dataWarn+" ရပ်ထားရင် နောက်မှ ဆက်ပြီး download လုပ်နိုင်ပါတယ်။ အဆင်ပြေရင် ခလုတ်ကို နောက်တစ်ခါ နှိပ်ပါ။";
+    btn.textContent="✅ "+sizeTxt+" — Download စရန်";
+    btn.dataset.v496Confirmed="1";
+    setTimeout(function(){
+      if(btn.dataset.v496Confirmed==="1"){
+        delete btn.dataset.v496Confirmed;
+        btn.textContent="⬇️ ဒီ Unit ကို Offline download";
+      }
+    },60000);
+  }).catch(function(err){
+    btn.disabled=false;
+    status.textContent=(err==="quota")
+      ?"⚠️ ဖုန်း storage မလောက်ပါ (Storage full) — နေရာလွတ် ရှင်းပြီး ပြန်ကြိုးစားပါ။"
+      :"⚠️ အရွယ်အစား စစ်မရပါ — internet connection ကို စစ်ပြီး ပြန်ကြိုးစားပါ။";
+  });
+},true);
+
+/* --- wire up (same scan pattern as v495) --- */
+var scanTimer=null;
+function scan(){applyInstallDismiss();scanTap();scanRam();scanOfflineText();}
+function queueScan(){if(scanTimer)return;scanTimer=setTimeout(function(){scanTimer=null;scan();},120);}
+try{
+  if(typeof MutationObserver!=="undefined"){
+    new MutationObserver(queueScan).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+}catch(e){}
+window.addEventListener("hashchange",queueScan);
+scan();
+window.__v496={installDismissed:installDismissed,scanTap:scanTap,scanRam:scanRam};
+})();
