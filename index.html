@@ -80,10 +80,12 @@
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-<script>try{var _a11y=JSON.parse(localStorage.getItem("g6_a11y")||"null");if(_a11y){var _h=document.documentElement;_h.setAttribute("data-a11y-fs",_a11y.fs||"normal");_h.setAttribute("data-a11y-lh",_a11y.lh||"normal");if(_a11y.contrast)_h.setAttribute("data-a11y-contrast","high");if(_a11y.dyslexia)_h.setAttribute("data-a11y-font","dyslexia");}}catch(e){}</script>
+<script>/* v497 performance: Atkinson Hyperlegible is used ONLY in dyslexia
+   mode, so its stylesheet no longer blocks first paint for everyone.
+   Myanmar text always uses the system stack (Noto Sans Myanmar).
+   display=swap kept: no invisible-text period when it does load. */
+window.__loadDyslexiaFont=function(){if(window.__dyslexiaFontLoaded)return;window.__dyslexiaFontLoaded=true;var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap";document.head.appendChild(l);};
+try{var _a11y=JSON.parse(localStorage.getItem("g6_a11y")||"null");if(_a11y){var _h=document.documentElement;_h.setAttribute("data-a11y-fs",_a11y.fs||"normal");_h.setAttribute("data-a11y-lh",_a11y.lh||"normal");if(_a11y.contrast)_h.setAttribute("data-a11y-contrast","high");if(_a11y.dyslexia){_h.setAttribute("data-a11y-font","dyslexia");window.__loadDyslexiaFont();}}}catch(e){}</script>
 <style>
 :root{
   --bg:#f4f7f3; --surface:#ffffff; --surface2:#eef4ee; --ink:#1c2b22; --muted:#42564a;
@@ -1602,6 +1604,20 @@ body.ex-focus .wrap{padding-bottom:190px}
   .v495-bar .btn{flex:1 1 auto}
 }
 </style>
+<style>
+/* v497 performance: placeholder colour while lazy images load, reserved
+   3:2 space for exercise/speaker pictures (intrinsic ratio wins once
+   loaded, so no crop and no layout shift), home skeleton cards shown
+   until the app renders the real unit grid. */
+.unit-img,.reader-img,.gp-img,.home-hero img,.spk-pic img,.ex-pic-fig img{background:var(--surface2)}
+.spk-pic img,.ex-pic-fig img{aspect-ratio:3/2}
+.skel-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.skel-line{height:14px;border-radius:7px;background:var(--surface2);margin:10px 0;animation:skelPulse 1.2s ease-in-out infinite alternate}
+.skel-line.w60{width:60%}
+.skel-line.w85{width:85%}
+@keyframes skelPulse{from{opacity:.5}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.skel-line{animation:none}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -1672,7 +1688,7 @@ body.ex-focus .wrap{padding-bottom:190px}
 
 <!-- HOME -->
 <section class="view active" id="view-home">
-  <figure class="home-hero"><img src="/images/shell/home-hero.webp" alt="Children learning English in a classroom with their teacher illustration" width="1248" height="832" decoding="async" fetchpriority="high" /></figure>
+  <figure class="home-hero"><img src="/images/shell/home-hero.webp" srcset="/images/shell/home-hero-640.webp 640w, /images/shell/home-hero.webp 1024w" sizes="(max-width:639px) 100vw, 520px" alt="Children learning English in a classroom with their teacher illustration" width="1248" height="832" decoding="async" fetchpriority="high" /></figure>
   <p class="home-hero-cap">📚 Grade 1–7 နှင့် Grade 10 — Myanmar English Textbook သင်ခန်းစာများ</p>
   <div class="continue-card" id="continueCard"></div>
   <div class="pwa-card" id="pwaInstallCard" aria-label="ဖုန်းမှာ App အဖြစ် သွင်းရန်">
@@ -1895,7 +1911,7 @@ body.ex-focus .wrap{padding-bottom:190px}
     <button class="chip" data-lfilter="todo" aria-pressed="false">📖 မဖတ်ရသေး</button>
   </div>
   <div id="lessonResults" style="margin-top:12px"></div>
-  <div class="grid c2" id="unitGrid" style="margin-top:16px"></div>
+  <div class="grid c2" id="unitGrid" style="margin-top:16px"><div class="skel-card" aria-hidden="true"><div class="skel-line w60"></div><div class="skel-line"></div><div class="skel-line w85"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w60"></div><div class="skel-line"></div><div class="skel-line w85"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w60"></div><div class="skel-line"></div><div class="skel-line w85"></div></div><div class="skel-card" aria-hidden="true"><div class="skel-line w60"></div><div class="skel-line"></div><div class="skel-line w85"></div></div></div>
   <div id="lessonDetail"></div>
 </section>
 
@@ -2743,7 +2759,7 @@ body.ex-focus .wrap{padding-bottom:190px}
 (function(){
 "use strict";
 var GRADE_META={grades:[1,2,3,4,5,6,7,10]};
-var FILES={"app":"/data/app.f0e68f2593.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
+var FILES={"app":"/data/app.4bdd09e1a4.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
 window.GRADE_META=GRADE_META; window.__DATA_FILES=FILES;
 function pickGrade(){
   var h=window.location.hash||"", m;
@@ -2853,8 +2869,15 @@ __diagTimer=setInterval(function(){
   }
   if(Date.now()-__diagStart>=60000){ clearInterval(__diagTimer); __diagShow(); }
 },500);
+/* v497 performance: preload grade + app in parallel (execution stays
+   sequential and gated on grade success below, exactly as before). */
+[FILES["g"+grade],FILES.app].forEach(function(u){
+  var l=document.createElement("link"); l.rel="preload"; l.as="script"; l.href=u;
+  document.head.appendChild(l);
+});
 load(FILES["g"+grade]).then(function(){
-  __diagDataLoaded=true; __diagLoadingText();
+  __diagDataLoaded=true;
+  if(!__diagErrors.length)banner.textContent="စာမျက်နှာ ပြင်ဆင်နေပါတယ်… ခဏစောင့်ပါ။";
   return load(FILES.app);
 }).then(function(){
   __diagAppLoaded=true; __diagDone=true;
