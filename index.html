@@ -1501,6 +1501,25 @@ p,li{line-height:1.8}
 .nav-extra .nav-item{min-height:44px}
 .fm-more summary{min-height:48px;display:flex;align-items:center;padding:10px 12px;font-weight:700;cursor:pointer;list-style:none}
 @media(max-width:767px){.nav-item{font-size:12px}.nav-item .nav-ico{font-size:20px}}
+
+/* ===== v495 round 3: offline badge/download, A/A+ text, translation
+   toggle, mark-done celebration, audio loading state ===== */
+.v495-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:14px}
+.v495-badge{font-weight:800;font-size:15px;line-height:1.5}
+.v495-bar .btn{min-height:44px}
+.v495-fs{display:inline-flex;gap:4px;align-items:center}
+.v495-fs button{min-width:44px;min-height:44px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-weight:800;cursor:pointer;padding:6px 10px}
+.v495-fs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.v495-fs .v495-a1{font-size:15px}.v495-fs .v495-a2{font-size:18px}.v495-fs .v495-a3{font-size:21px}
+.v495-dl-status{flex:1 1 100%;font-size:15px;font-weight:700;line-height:1.6}
+.v495-audio-status{display:block;margin:6px 0;font-size:15px;font-weight:800;line-height:1.6}
+body.v495-hide-mm .u-my,body.v495-hide-mm .u-vocab>span{display:none!important}
+body.v495-hide-mm .ex-explain,body.v495-hide-mm .explain-block,body.v495-hide-mm .dlgwin-explain{display:block!important}
+.v495-celebrate{margin:12px 0;padding:16px;border:3px solid #e8a100;border-radius:16px;background:var(--accent-soft);text-align:center}
+.v495-celebrate .v495-stars{font-size:34px;line-height:1.2}
+.v495-celebrate p{font-size:18px;font-weight:800;margin:6px 0 12px;line-height:1.6}
+.v495-celebrate .btn{min-height:56px;font-size:19px;padding:14px 26px;font-weight:800}
+@media(max-width:420px){.v495-bar{padding:8px}.v495-bar .btn{flex:1 1 auto}.v495-celebrate .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -1664,7 +1683,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📙</span>
         <span class="gp-name">Grade 1</span>
         <span class="gp-mm">ပထမတန်း အင်္ဂလိပ်စာ — Myanmar Grade 1 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၈</span><span class="gp-stat">📖 သင်ခန်းစာ ၄၈</span><span class="gp-stat">🔤 စကားလုံး ၄၃၆</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၈ · 📖 သင်ခန်းစာ ၄၈ · 🔤 စကားလုံး ၄၃၆">📚 Unit ၈ · 📖 သင်ခန်းစာ ၄၈ · 🔤 စကားလုံး ၄၃၆</span></span>
         <span class="gp-go" data-gp-go="1">စတင်ရန် →</span>
       </button>
       <button type="button" class="gp-card gp2" data-grade-card="2" aria-label="Grade 2 ရွေးရန်">
@@ -1673,7 +1692,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📒</span>
         <span class="gp-name">Grade 2</span>
         <span class="gp-mm">ဒုတိယတန်း အင်္ဂလိပ်စာ — Myanmar Grade 2 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၈</span><span class="gp-stat">📖 သင်ခန်းစာ ၄၈</span><span class="gp-stat">🔤 စကားလုံး ၄၂၂</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၈ · 📖 သင်ခန်းစာ ၄၈ · 🔤 စကားလုံး ၄၂၂">📚 Unit ၈ · 📖 သင်ခန်းစာ ၄၈ · 🔤 စကားလုံး ၄၂၂</span></span>
         <span class="gp-go" data-gp-go="2">စတင်ရန် →</span>
       </button>
       <button type="button" class="gp-card gp3" data-grade-card="3" aria-label="Grade 3 ရွေးရန်">
@@ -1682,7 +1701,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📓</span>
         <span class="gp-name">Grade 3</span>
         <span class="gp-mm">တတိယတန်း အင်္ဂလိပ်စာ — Myanmar Grade 3 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၈</span><span class="gp-stat">📖 သင်ခန်းစာ ၃၂</span><span class="gp-stat">🔤 စကားလုံး ၃၄၂</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၈ · 📖 သင်ခန်းစာ ၃၂ · 🔤 စကားလုံး ၃၄၂">📚 Unit ၈ · 📖 သင်ခန်းစာ ၃၂ · 🔤 စကားလုံး ၃၄၂</span></span>
         <span class="gp-go" data-gp-go="3">စတင်ရန် →</span>
       </button>
       <button type="button" class="gp-card gp4" data-grade-card="4" aria-label="Grade 4 ရွေးရန်">
@@ -1691,7 +1710,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📔</span>
         <span class="gp-name">Grade 4</span>
         <span class="gp-mm">စတုတ္ထတန်း အင်္ဂလိပ်စာ — Myanmar Grade 4 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၁၀</span><span class="gp-stat">📖 သင်ခန်းစာ ၂၀</span><span class="gp-stat">🔤 စကားလုံး ၆၀၁</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၁၀ · 📖 သင်ခန်းစာ ၂၀ · 🔤 စကားလုံး ၆၀၁">📚 Unit ၁၀ · 📖 သင်ခန်းစာ ၂၀ · 🔤 စကားလုံး ၆၀၁</span></span>
         <span class="gp-go" data-gp-go="4">စတင်ရန် →</span>
       </button>
       <button type="button" class="gp-card gp5" data-grade-card="5" aria-label="Grade 5 ရွေးရန်">
@@ -1700,7 +1719,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📗</span>
         <span class="gp-name">Grade 5</span>
         <span class="gp-mm">ပဉ္စမတန်း အင်္ဂလိပ်စာ — Myanmar Grade 5 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၁၀</span><span class="gp-stat">📖 သင်ခန်းစာ ၃၀</span><span class="gp-stat">🔤 စကားလုံး ၅၇၆</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၁၀ · 📖 သင်ခန်းစာ ၃၀ · 🔤 စကားလုံး ၅၇၆">📚 Unit ၁၀ · 📖 သင်ခန်းစာ ၃၀ · 🔤 စကားလုံး ၅၇၆</span></span>
         <span class="gp-go" data-gp-go="5">စတင်ရန် →</span>
       </button>
       <button type="button" class="gp-card gp6" data-grade-card="6" aria-label="Grade 6 ရွေးရန်">
@@ -1709,7 +1728,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📘</span>
         <span class="gp-name">Grade 6</span>
         <span class="gp-mm">ဆဋ္ဌမတန်း အင်္ဂလိပ်စာ — Myanmar Grade 6 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၁၂</span><span class="gp-stat">📖 သင်ခန်းစာ ၅၂</span><span class="gp-stat">🔤 စကားလုံး ၂၀၄</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၁၂ · 📖 သင်ခန်းစာ ၅၂ · 🔤 စကားလုံး ၂၀၄">📚 Unit ၁၂ · 📖 သင်ခန်းစာ ၅၂ · 🔤 စကားလုံး ၂၀၄</span></span>
         <span class="gp-go" data-gp-go="6">စတင်ရန် →</span>
       </button>
       <button type="button" class="gp-card gp7" data-grade-card="7" aria-label="Grade 7 ရွေးရန်">
@@ -1718,7 +1737,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📕</span>
         <span class="gp-name">Grade 7</span>
         <span class="gp-mm">သတ္တမတန်း အင်္ဂလိပ်စာ — Myanmar Grade 7 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၁၂</span><span class="gp-stat">📖 သင်ခန်းစာ ၄၈</span><span class="gp-stat">🔤 စကားလုံး ၁၉၀၄</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၁၂ · 📖 သင်ခန်းစာ ၄၈ · 🔤 စကားလုံး ၁၉၀၄">📚 Unit ၁၂ · 📖 သင်ခန်းစာ ၄၈ · 🔤 စကားလုံး ၁၉၀၄</span></span>
         <span class="gp-go" data-gp-go="7">စတင်ရန် →</span>
       </button>
       <button type="button" class="gp-card gp10" data-grade-card="10" aria-label="Grade 10 ရွေးရန်">
@@ -1727,7 +1746,7 @@ p,li{line-height:1.8}
         <span class="gp-ico" aria-hidden="true">📖</span>
         <span class="gp-name">Grade 10</span>
         <span class="gp-mm">ဒသမတန်း အင်္ဂလိပ်စာ — Myanmar Grade 10 English Textbook</span>
-        <span class="gp-stats"><span class="gp-stat">📚 Unit ၁၂</span><span class="gp-stat">📖 သင်ခန်းစာ ၆၀</span><span class="gp-stat">🔤 စကားလုံး ၂၀၀၀</span><span class="gp-stat">🎧 အသံ ၁၆</span></span>
+        <span class="gp-stats"><span class="gp-stat" title="📚 Unit ၁၂ · 📖 သင်ခန်းစာ ၆၀ · 🔤 စကားလုံး ၂၀၀၀ · 🎧 အသံ ၁၆">📚 Unit ၁၂ · 📖 သင်ခန်းစာ ၆၀ · 🔤 စကားလုံး ၂၀၀၀ · 🎧 အသံ ၁၆</span></span>
         <span class="gp-go" data-gp-go="10">စတင်ရန် →</span>
       </button>
     </div>
@@ -2641,7 +2660,7 @@ p,li{line-height:1.8}
 (function(){
 "use strict";
 var GRADE_META={grades:[1,2,3,4,5,6,7,10]};
-var FILES={"app":"/data/app.889ccfb7aa.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
+var FILES={"app":"/data/app.4193511f73.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
 window.GRADE_META=GRADE_META; window.__DATA_FILES=FILES;
 function pickGrade(){
   var h=window.location.hash||"", m;

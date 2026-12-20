@@ -9746,3 +9746,355 @@ var SUPPORT_PAYMENT={method:"KBZPay",accountName:"MG NYEIN CHAN AUNG",number:"09
   }
   refreshStandalone();
 })();
+
+/* ===== v495 (AI-consulted usability round 3, Dec 20 2026) =====
+   Presentation/JS only — no content, data, audio or picture changes,
+   no locking. 1) Offline badge + Download-this-unit (Cache Storage,
+   guarded; writes into the service worker's own media cache
+   "sayar-media-v1" so downloads survive deploys and are served
+   cache-first). 2) A / A+ / A++ larger-text toggle reusing the
+   existing a11y font-size setting (normal/large/xlarge ~100/115/130%,
+   persisted by saveA11y). 3) Burmese translation show/hide (hides
+   .u-my translation lines + vocab Myanmar only; the exercise
+   explanation box .ex-explain always stays visible). 4) Mark-done
+   celebration + prominent Next button (never auto-navigates).
+   5) Spoken-line highlight already shipped (bindLrHighlight +
+   LR_SEGMENTS) — untouched. Audio loading state on tap with a clear
+   Burmese retry message on failure (never silent). */
+(function(){
+"use strict";
+var MEDIA_CACHE="sayar-media-v1";
+function hasCaches(){try{return typeof caches!=="undefined"&&!!caches&&typeof caches.open==="function";}catch(e){return false;}}
+function fmtMB(b){if(!isFinite(b)||b<0)return "?";return (b/1048576).toFixed(b>=10485760?0:1)+" MB";}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+/* --- larger text (A / A+ / A++) --- */
+var FS_STEPS=[["normal","A","v495-a1","စာလုံး ပုံမှန် (100%)"],["large","A+","v495-a2","စာလုံး ကြီး (115%)"],["xlarge","A++","v495-a3","စာလုံး အကြီးဆုံး (130%)"]];
+function curFs(){try{return (typeof a11y!=="undefined"&&a11y.fs)||document.documentElement.getAttribute("data-a11y-fs")||"normal";}catch(e){return "normal";}}
+function setFs(fs){
+  try{
+    if(typeof a11y!=="undefined"&&typeof saveA11y==="function"){a11y.fs=fs;saveA11y();}
+    else{document.documentElement.setAttribute("data-a11y-fs",fs);
+      var cur={};try{cur=JSON.parse(localStorage.getItem("g6_a11y")||"{}");}catch(e){}
+      cur.fs=fs;try{localStorage.setItem("g6_a11y",JSON.stringify(cur));}catch(e){}}
+  }catch(e){}
+  syncFsButtons();
+}
+function fsGroup(){
+  var g=el("span","v495-fs");g.setAttribute("role","group");g.setAttribute("aria-label","စာလုံးအရွယ်အစား");
+  FS_STEPS.forEach(function(st){
+    var b=el("button",st[2],st[1]);b.type="button";b.dataset.v495Fs=st[0];
+    b.setAttribute("aria-label",st[3]);b.title=st[3];
+    b.setAttribute("aria-pressed",curFs()===st[0]?"true":"false");
+    b.addEventListener("click",function(){setFs(st[0]);});
+    g.appendChild(b);
+  });
+  return g;
+}
+function syncFsButtons(){
+  document.querySelectorAll("[data-v495-fs]").forEach(function(b){
+    b.setAttribute("aria-pressed",curFs()===b.dataset.v495Fs?"true":"false");});
+}
+
+/* --- Burmese translation show/hide (default shown) --- */
+function mmShown(){try{return localStorage.getItem("sayar_show_mm")!=="0";}catch(e){return true;}}
+function applyMm(){
+  document.body.classList.toggle("v495-hide-mm",!mmShown());
+  document.querySelectorAll("[data-v495-mm]").forEach(function(b){
+    b.setAttribute("aria-pressed",mmShown()?"true":"false");
+    b.textContent=mmShown()?"🇲🇲 မြန်မာဘာသာပြန် ဖျောက်ရန်":"🇲🇲 မြန်မာဘာသာပြန် ပြရန်";});
+}
+function mmButton(){
+  var b=el("button","btn small ghost");b.type="button";b.dataset.v495Mm="1";
+  b.addEventListener("click",function(){
+    try{localStorage.setItem("sayar_show_mm",mmShown()?"0":"1");}catch(e){}
+    applyMm();});
+  return b;
+}
+
+/* --- current lesson / unit media --- */
+function curContext(){
+  var code=null,lid=null;
+  try{var last=(typeof store!=="undefined")?store.get("g6_lastLesson",null):null;
+    if(last){code=last.code;lid=last.lid;}}catch(e){}
+  var m=/unit-(\d+)/.exec(location.hash||"");
+  if(m)code="U"+m[1];
+  var unit=null;
+  try{if(code&&typeof findUnit==="function")unit=findUnit(code);}catch(e){}
+  return {code:code,lid:lid,unit:unit};
+}
+function pathOf(u){
+  try{var url=new URL(u,location.href);
+    if(url.origin!==location.origin)return null;
+    if(!/\.(mp3|m4a|ogg|wav|webp|jpg|jpeg|png|gif)$/i.test(url.pathname))return null;
+    return url.pathname;}catch(e){return null;}
+}
+function hostMedia(host){
+  var seen={},out=[];
+  if(!host)return out;
+  host.querySelectorAll("audio[src],img[src]").forEach(function(n){
+    var p=pathOf(n.getAttribute("src")||"");
+    if(p&&!seen[p]){seen[p]=1;out.push(p);}});
+  return out;
+}
+function unitMedia(unit){
+  var seen={},out=[];
+  function add(u){var p=u?pathOf(u):null;if(p&&!seen[p]){seen[p]=1;out.push(p);}}
+  if(!unit)return out;
+  try{if(typeof UNIT_IMG_DATA!=="undefined"&&typeof unitImgFile==="function")add(UNIT_IMG_DATA[unitImgFile(unit)]);}catch(e){}
+  (unit.lessons||[]).forEach(function(l,i){
+    var lid=null;
+    try{lid=(typeof lessonIdFor==="function")?lessonIdFor(unit,i):null;}catch(e){}
+    if(!lid)return;
+    try{if(typeof lessonTracks==="function")(lessonTracks(lid)||[]).forEach(function(t){add(t&&t[0]);});}catch(e){}
+    try{if(typeof tbExFor==="function"){var list=tbExFor(lid);
+      if(Array.isArray(list))list.forEach(function(ex){
+        add(ex&&ex.audio);
+        ((ex&&ex.images)||[]).forEach(add);});}}catch(e){}
+  });
+  return out;
+}
+function cachedCount(urls){
+  if(!hasCaches())return Promise.resolve(-1);
+  return caches.open(MEDIA_CACHE).then(function(cache){
+    return Promise.all(urls.map(function(u){
+      return cache.match(u).then(function(r){return r?1:0;}).catch(function(){return 0;});}));
+  }).then(function(rs){return rs.reduce(function(a,b){return a+b;},0);})
+  .catch(function(){return -1;});
+}
+
+/* --- download this unit (cancellable, progress + size estimate) --- */
+var dlState=null;
+function downloadUnit(urls,statusEl,btn,cancelBtn,onDone){
+  if(dlState)return;
+  if(!hasCaches()){statusEl.textContent="⚠️ ဒီ browser မှာ Offline download မရပါ — Chrome နဲ့ ဖွင့်ပြီး App သွင်းထားရင် ရပါတယ်။";return;}
+  if(!urls.length){statusEl.textContent="ဒီ Unit မှာ download လုပ်စရာ အသံ/ပုံ မပါပါ။";return;}
+  var st=dlState={cancel:false};
+  btn.disabled=true;cancelBtn.hidden=false;
+  var total=urls.length,done=0,bytes=0,estTotal=0,estKnown=0,failed=0,skipped=0;
+  function show(phase){
+    statusEl.textContent=phase+" "+done+" / "+total+" ဖိုင်"
+      +(estKnown?" · ခန့်မှန်း "+fmtMB(estTotal):"")
+      +(bytes?" · ရပြီး "+fmtMB(bytes):"")
+      +(skipped?" · ရှိပြီးသား "+skipped:"")
+      +(failed?" · မရတာ "+failed+" ဖိုင် (internet စစ်ပြီး ပြန်နှိပ်ပါ)":"");
+  }
+  cancelBtn.onclick=function(){st.cancel=true;statusEl.textContent="⏹ ရပ်နေပါတယ်…";};
+  caches.open(MEDIA_CACHE).then(function(cache){
+    /* size estimate first (HEAD only, cancellable) */
+    var chain=Promise.resolve();
+    urls.forEach(function(u){
+      chain=chain.then(function(){
+        if(st.cancel)return null;
+        return cache.match(u).then(function(hit){
+          if(hit)return null;
+          return fetch(u,{method:"HEAD"}).then(function(r){
+            var len=+(r.headers.get("content-length")||0);
+            if(len>0){estTotal+=len;estKnown++;}
+          }).catch(function(){});
+        }).catch(function(){});
+      });
+    });
+    return chain.then(function(){
+      if(st.cancel)throw "cancelled";
+      show("⬇️ Download လုပ်မယ် —");
+      var guard=Promise.resolve();
+      if(navigator.storage&&navigator.storage.estimate){
+        guard=navigator.storage.estimate().then(function(est){
+          if(est&&est.quota&&estTotal>0&&(est.usage||0)+estTotal>est.quota*0.9)
+            throw "quota";
+        }).catch(function(e){if(e==="quota")throw e;});
+      }
+      return guard.then(function(){
+        var seq=Promise.resolve();
+        urls.forEach(function(u){
+          seq=seq.then(function(){
+            if(st.cancel)return null;
+            return cache.match(u).then(function(hit){
+              if(hit){skipped++;done++;show("⬇️ Download လုပ်နေပါတယ်…");return null;}
+              return fetch(u).then(function(r){
+                if(!r||!r.ok)throw new Error("http");
+                var copy=r.clone();
+                return r.blob().then(function(b){
+                  bytes+=b.size;
+                  return cache.put(u,copy);
+                });
+              }).then(function(){done++;show("⬇️ Download လုပ်နေပါတယ်…");})
+              .catch(function(){failed++;done++;show("⬇️ Download လုပ်နေပါတယ်…");});
+            }).catch(function(){failed++;done++;show("⬇️ Download လုပ်နေပါတယ်…");});
+          });
+        });
+        return seq;
+      });
+    });
+  }).then(function(){
+    statusEl.textContent=st.cancel
+      ?("⏹ ရပ်လိုက်ပါပြီ — "+done+" / "+total+" ဖိုင် ရပြီးပါပြီ။ နောက်မှ ဆက်ပြီး download လုပ်နိုင်ပါတယ်။")
+      :("✅ ပြီးပါပြီ — ဒီ Unit ရဲ့ အသံ/ပုံ "+(done-failed)+" / "+total+" ဖိုင် Offline ရပါတယ်"+(bytes?" ("+fmtMB(bytes)+")":"")+(failed?" · မရတာ "+failed+" ဖိုင်၊ internet စစ်ပြီး ပြန်နှိပ်ပါ":"")+"။");
+  }).catch(function(e){
+    statusEl.textContent=(e==="quota")
+      ?"⚠️ ဖုန်း storage မလောက်ပါ — နေရာလွတ် ရှင်းပြီး ပြန်ကြိုးစားပါ။"
+      :(st.cancel?"⏹ ရပ်လိုက်ပါပြီ — ရပြီးသား ဖိုင်တွေ Offline သုံးနိုင်ပါတယ်။"
+        :"⚠️ Download မရပါ — internet connection ကို စစ်ပြီး ပြန်ကြိုးစားပါ။");
+  }).then(function(){
+    dlState=null;btn.disabled=false;cancelBtn.hidden=true;
+    if(onDone)onDone();
+  });
+}
+
+/* --- toolbar on lesson / exercise pages --- */
+function buildBar(host){
+  var bar=el("div","v495-bar");bar.dataset.v495Bar="1";
+  var badge=el("span","v495-badge","📶 စစ်နေပါတယ်…");
+  badge.dataset.v495Badge="1";badge.setAttribute("role","status");
+  var dlBtn=el("button","btn small","⬇️ ဒီ Unit ကို Offline download");
+  dlBtn.type="button";dlBtn.dataset.v495Download="1";
+  var cancelBtn=el("button","btn small ghost","⏹ ရပ်ရန်");
+  cancelBtn.type="button";cancelBtn.hidden=true;cancelBtn.dataset.v495Cancel="1";
+  var status=el("span","v495-dl-status");status.setAttribute("role","status");
+  function refreshBadge(){
+    var urls=hostMedia(host);
+    if(!urls.length){badge.textContent="✅ Offline ရပါတယ် — ဒီ စာမျက်နှာမှာ အသံ/ပုံ မပါပါ";return;}
+    if(!hasCaches()){badge.textContent="📶 Internet လိုပါတယ် — ဒီ browser မှာ Offline cache မရပါ";return;}
+    cachedCount(urls).then(function(n){
+      if(n<0){badge.textContent="📶 Internet လိုပါတယ်";return;}
+      badge.textContent=(n>=urls.length)
+        ?("✅ Offline ရပါတယ် ("+n+" / "+urls.length+" ဖိုင် သိမ်းထားပြီး)")
+        :("📶 Internet လိုပါတယ် (Offline သိမ်းထားပြီး "+n+" / "+urls.length+" ဖိုင်)");
+    });
+  }
+  dlBtn.addEventListener("click",function(){
+    var ctx=curContext();
+    var urls=unitMedia(ctx.unit);
+    if(!urls.length)urls=hostMedia(host);
+    downloadUnit(urls,status,dlBtn,cancelBtn,refreshBadge);
+  });
+  bar.appendChild(badge);
+  bar.appendChild(dlBtn);
+  bar.appendChild(cancelBtn);
+  bar.appendChild(fsGroup());
+  bar.appendChild(mmButton());
+  bar.appendChild(status);
+  refreshBadge();
+  return bar;
+}
+function injectBars(){
+  ["readerDetail","exDetail"].forEach(function(id){
+    var host=document.getElementById(id);
+    if(!host||!host.children.length)return;
+    if(host.querySelector(":scope > .v495-bar"))return;
+    var bar=buildBar(host);
+    var top=host.querySelector(":scope > .lesson-topbar");
+    if(top&&top.nextSibling)host.insertBefore(bar,top.nextSibling);
+    else if(top)host.appendChild(bar);
+    else host.insertBefore(bar,host.firstChild);
+  });
+  /* More page: text size + translation card */
+  var more=document.getElementById("view-more");
+  if(more&&!more.querySelector(".v495-bar")){
+    var bar2=el("div","v495-bar");bar2.dataset.v495Bar="1";
+    bar2.appendChild(el("span","v495-badge","🔠 စာလုံးအရွယ်အစား"));
+    bar2.appendChild(fsGroup());
+    bar2.appendChild(mmButton());
+    var list=more.querySelector(".more-list");
+    if(list)more.insertBefore(bar2,list);else more.appendChild(bar2);
+  }
+  applyMm();syncFsButtons();
+}
+
+/* --- audio loading state (never silent) --- */
+function audioStatusFor(a){
+  var card=a.closest?a.closest("[data-dlg-card],.book-track,.dlg-card,.ex-page,.card"):null;
+  var host=card||a.parentElement;
+  if(!host)return null;
+  var st=host.querySelector(":scope > .v495-audio-status");
+  if(!st){st=el("span","v495-audio-status");st.setAttribute("role","status");
+    if(a.parentElement&&a.parentElement!==host)a.parentElement.appendChild(st);
+    else host.appendChild(st);}
+  return st;
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest(".dlg-playbtn,[data-tb-play],.spk-play"):null;
+  if(!b)return;
+  var a=null;
+  var card=b.closest("[data-dlg-card]");
+  if(card)a=card.querySelector("audio");
+  if(!a&&b.hasAttribute("data-tb-play")){
+    var scope=b.closest("#readerDetail,#exDetail")||document;
+    a=scope.querySelector('audio.book-audio[data-ti="'+b.getAttribute("data-tb-play")+'"]');
+  }
+  if(!a)return;
+  a.dataset.v495Want="1";
+  if(a.paused){var st=audioStatusFor(a);if(st)st.textContent="⏳ ဖွင့်နေပါတယ်…";}
+},true);
+["waiting","loadstart"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    var a=e.target;if(!a||a.tagName!=="AUDIO"||!a.dataset.v495Want)return;
+    var st=audioStatusFor(a);if(st)st.textContent="⏳ ဖွင့်နေပါတယ်…";
+  },true);
+});
+document.addEventListener("playing",function(e){
+  var a=e.target;if(!a||a.tagName!=="AUDIO")return;
+  delete a.dataset.v495Want;
+  var st=audioStatusFor(a);if(st)st.textContent="";
+},true);
+document.addEventListener("pause",function(e){
+  var a=e.target;if(!a||a.tagName!=="AUDIO")return;
+  delete a.dataset.v495Want;
+  var st=audioStatusFor(a);if(st&&st.textContent.indexOf("ဖွင့်နေပါတယ်")>=0)st.textContent="";
+},true);
+document.addEventListener("error",function(e){
+  var a=e.target;if(!a||a.tagName!=="AUDIO")return;
+  delete a.dataset.v495Want;
+  var st=audioStatusFor(a);
+  if(st)st.textContent="⚠️ အသံ ဖွင့်မရပါ — internet connection ကို စစ်ပြီး ပြန်နှိပ်ပါ။";
+},true);
+
+/* --- mark-done celebration + prominent Next (no auto-navigate) --- */
+function celebrate(anchor){
+  if(!anchor||anchor.nextElementSibling&&anchor.nextElementSibling.classList.contains("v495-celebrate"))return;
+  var box=el("div","v495-celebrate");box.setAttribute("role","status");
+  box.appendChild(el("div","v495-stars","⭐⭐⭐"));
+  box.appendChild(el("p",null,"🎉 တော်လိုက်တာ! ပြီးပါပြီ — ဆက်ကြိုးစားပါ!"));
+  var nav=document.querySelector("#exDetail .ex-nav a:last-child");
+  if(nav){
+    var a=el("a","btn",/exercise-/i.test(nav.getAttribute("href")||"")?"နောက် Exercise →":"ဆက်သွားရန် →");
+    a.href=nav.getAttribute("href");box.appendChild(a);
+  }else{
+    var nb=el("button","btn","နောက် Exercise →");nb.type="button";
+    nb.addEventListener("click",function(){
+      var sn=document.querySelector("#readerDetail .step-next");
+      if(sn)sn.click();});
+    box.appendChild(nb);
+  }
+  anchor.insertAdjacentElement("afterend",box);
+}
+function scanDone(){
+  document.querySelectorAll(".ex-done-note").forEach(function(note){
+    var t=note.textContent||"";
+    if(note.dataset.v495Seen===undefined){note.dataset.v495Seen=t;return;}
+    if(t.indexOf("🎉")>=0&&note.dataset.v495Seen.indexOf("🎉")<0)celebrate(note);
+    note.dataset.v495Seen=t;
+  });
+  document.querySelectorAll(".ex-fb").forEach(function(fb){
+    var ok=!!fb.querySelector(".feedback.ok");
+    if(fb.dataset.v495Seen===undefined){fb.dataset.v495Seen=ok?"ok":"";return;}
+    if(ok&&fb.dataset.v495Seen!=="ok")celebrate(fb);
+    fb.dataset.v495Seen=ok?"ok":"";
+  });
+}
+
+/* --- wire up --- */
+var scanTimer=null;
+function scan(){injectBars();scanDone();}
+function queueScan(){if(scanTimer)return;scanTimer=setTimeout(function(){scanTimer=null;scan();},120);}
+try{
+  if(typeof MutationObserver!=="undefined"){
+    new MutationObserver(queueScan).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+}catch(e){}
+window.addEventListener("hashchange",queueScan);
+applyMm();scan();
+window.__v495={downloadUnit:downloadUnit,unitMedia:unitMedia,hostMedia:hostMedia,
+  cachedCount:cachedCount,setFs:setFs,curFs:curFs,mmShown:mmShown,hasCaches:hasCaches};
+})();
