@@ -1903,7 +1903,7 @@ function dlgPlayerHTML(track,ti){
   return h;
 }
 function dlgFootHTML(){
-  return '<div class="dlg-foot"><button type="button" class="btn small ghost dlg-replay" aria-label="အသံကို အစက ပြန်ဖွင့်ရန်">🔁 Replay</button><button type="button" class="btn small ghost dlg-speed" aria-pressed="false" aria-label="အမြန်နှုန်း ပြောင်းရန်">1x ပုံမှန်</button></div>';
+  return '<div class="dlg-foot"><button type="button" class="btn ghost dlg-replay" aria-label="အသံကို အစက ပြန်ဖွင့်ရန်">🔁 ထပ်နားထောင် (Repeat)</button><button type="button" class="btn ghost dlg-speed" aria-pressed="false" aria-label="ဖြည်းဖြည်း နားထောင်ရန်">🐢 ဖြည်းဖြည်း (Slow)</button></div>';
 }
 /* Quote-aware sentence splitter: a [.!?] inside a quoted phrase ('...')
    does NOT end a sentence, so "I say, 'May I come in, teacher?' and I listen
@@ -2350,7 +2350,7 @@ function dlgCardHTML(sec,num,track,ti,meta,lid){
     return '<div class="bub-row '+side+'"><div class="bub sp'+(si%4)+'"><span class="bub-name">'+esc(t.speaker)+'</span><span class="bub-text">'+esc(t.text)+'</span></div></div>';
   }).join("")+'</div>';
   if(track)h+=dlgFootHTML();
-  h+='<div class="dlg-foot"><button type="button" class="btn dlg-open-btn" data-dlg-open="'+esc(winKey)+'">🔍 ဖွင့်ကြည့်ရန် — Dialogue Window</button></div>';
+  h+='<div class="dlg-foot"><button type="button" class="btn small ghost dlg-open-btn" data-dlg-open="'+esc(winKey)+'">🔍 ဖွင့်ကြည့်ရန် — Dialogue Window</button></div>';
   return h+"</div>";
 }
 /* labelOverride (Phase B): the exercise card passes "Exercise <id>" so
@@ -2369,7 +2369,7 @@ function dlgAudioCardHTML(track,ti,lid,labelOverride,subOverride){
   h+='<div class="dlg-head'+(isDlg?"":" dlg-head-sm")+'">🎧 '+esc(head)+'</div>';
   if(subOverride)h+='<p class="small muted" style="margin:6px 0 0">'+esc(subOverride)+'</p>';
   h+=dlgPlayerHTML(track,ti)+dlgFootHTML();
-  h+='<div class="dlg-foot"><button type="button" class="btn dlg-open-btn" data-dlg-open="'+esc(winKey)+'">🔍 ဖွင့်ကြည့်ရန် — Dialogue Window</button></div>';
+  h+='<div class="dlg-foot"><button type="button" class="btn small ghost dlg-open-btn" data-dlg-open="'+esc(winKey)+'">🔍 ဖွင့်ကြည့်ရန် — Dialogue Window</button></div>';
   return h+"</div>";
 }
 function dlgPlainHTML(sec){
@@ -3120,7 +3120,7 @@ function bindDialogueCards(root){
     const rep=card.querySelector(".dlg-replay");
     if(rep)rep.addEventListener("click",()=>{ try{a.currentTime=0;}catch(e){} const p=a.play(); if(p&&p.catch)p.catch(function(){}); });
     const spd=card.querySelector(".dlg-speed");
-    if(spd)spd.addEventListener("click",()=>{ const slow=a.playbackRate!==0.7; a.playbackRate=slow?0.7:1; spd.textContent=slow?"🐢 0.7x ဖြည်းဖြည်း":"1x ပုံမှန်"; spd.setAttribute("aria-pressed",slow?"true":"false"); spd.classList.toggle("on",slow); });
+    if(spd)spd.addEventListener("click",()=>{ const slow=a.playbackRate!==0.7; a.playbackRate=slow?0.7:1; spd.textContent=slow?"🐢 ဖြည်းဖြည်း (Slow) ✓":"🐢 ဖြည်းဖြည်း (Slow)"; spd.setAttribute("aria-pressed",slow?"true":"false"); spd.classList.toggle("on",slow); });
     if(a.readyState>=1||(isFinite(a.duration)&&a.duration>0))showDur();
     else { try{a.load();}catch(e){} }
     try{ ctoAttachCard(card,a); }catch(e){}
@@ -4650,7 +4650,7 @@ applyTheme();
 
 /* ============ NAVIGATION ============ */
 const VIEWS=["home","lessons","unit","reader","exercise","extra","solver","camera","generator","practice","games","teacher","paper","vocab","grammar","exam","progress","settings","more","about","placement","notfound","speaking","gradepicker","teacherguide","teachercenter","lessonplan","grammarcenter"];
-const NAV_OF={home:"home",lessons:"lessons",unit:"lessons",reader:"lessons",exercise:"lessons",extra:"lessons",vocab:"vocab",practice:"practice",generator:"practice",games:"practice",solver:"more",camera:"more",grammar:"more",progress:"more",exam:"exam",teacher:"more",paper:"paper",settings:"more",more:"more",about:"more",placement:"more",notfound:"notfound",speaking:"practice",gradepicker:"home",teacherguide:"more",teachercenter:"teachercenter",lessonplan:"teachercenter",grammarcenter:"grammarcenter"};
+const NAV_OF={home:"home",lessons:"lessons",unit:"lessons",reader:"lessons",exercise:"lessons",extra:"lessons",vocab:"vocab",practice:"practice",generator:"practice",games:"practice",solver:"more",camera:"more",grammar:"more",progress:"progress",exam:"more",teacher:"more",paper:"more",settings:"more",more:"more",about:"more",placement:"more",notfound:"notfound",speaking:"practice",gradepicker:"home",teacherguide:"more",teachercenter:"more",lessonplan:"more",grammarcenter:"more"};
 /* ============ PER-LESSON URLs (hash routes) ============
    Every screen gets its own URL: #/<view> for the main screens and
    #/lesson/<grade>/<lessonId> for a lesson (e.g. #/lesson/6/U1L1), so a
@@ -5489,7 +5489,7 @@ function renderUnitPage(code){
   /* (7) Progress — lessonsDone filtered to this unit's lids, same key. */
   const doneN=lids.filter(id=>lessonsDone.includes(id)).length;
   const pct=lids.length?Math.round(doneN/lids.length*100):0;
-  h+='<div class="card"><p style="margin:0 0 4px">ဖတ်ပြီး '+doneN+" / "+lids.length+' Lessons</p><div class="uprog" role="progressbar" aria-valuemin="0" aria-valuemax="'+lids.length+'" aria-valuenow="'+doneN+'" aria-label="ဖတ်ပြီး '+doneN+" / "+lids.length+' Lessons"><div style="width:'+pct+'%"></div></div></div>';
+  h+='<div class="card"><p style="margin:0 0 4px"><span class="prog-stars" role="img" aria-label="ဖတ်ပြီး '+doneN+" / "+lids.length+' Lessons">'+lids.map(function(id){return '<span class="'+(lessonsDone.includes(id)?"ps-on":"ps-off")+'" aria-hidden="true">'+(lessonsDone.includes(id)?"★":"☆")+'</span>';}).join("")+'</span> '+(doneN===0?"⭐ ပထမဆုံး ကြယ်လေး ရအောင် Lesson 1 ကနေ စလိုက်ပါ!":"ဖတ်ပြီး <b>"+doneN+" / "+lids.length+"</b> Lessons")+'</p><div class="uprog" role="progressbar" aria-valuemin="0" aria-valuemax="'+lids.length+'" aria-valuenow="'+doneN+'" aria-label="ဖတ်ပြီး '+doneN+" / "+lids.length+' Lessons"><div style="width:'+pct+'%"></div></div></div>';
   /* (8) Start Learning — first undone lesson; if all done, Lesson 1.
      Phase 2 (E7 / D5): when that lesson carries TB_EX data, the button
      lands on its first undone exercise (firstUndoneExercise); when its
@@ -5812,9 +5812,9 @@ function buildSteppedViews(cfg,exList,blocks,exHTML){
       const ex=(exList||[]).find(function(e){return e.id===id;});
       if(ex)html+=exHTML(ex);
     });
-    views.push({label:cfg.labels[i],icon:cfg.icons[i],html:html});
+    views.push({label:cfg.labels[i],icon:cfg.icons[i],html:html,ex:true});
   });
-  return views.concat(steppedTrailingViews(blocks));
+  return views.concat(steppedTrailingViews(blocks).map(function(v){v.study=true;return v;}));
 }
 /* Stepped reader wiring: bind each exercise card in the views exactly
    as its exercise page binds it (bindExPage scoped to the card — the
@@ -5907,7 +5907,8 @@ function renderLessonPage(grade,code,lid,opts){
   if(tbExLP&&tbExLP.length){
     const rec=tbExProg[lid]||{};
     const doneN=tbExLP.filter(ex=>rec[ex.id]&&rec[ex.id].done).length;
-    tbStripHTML='<div class="tb-prog"><span>📖 စာအုပ်မေးခွန်း ပြီးပြီ <b>'+doneN+' / '+tbExLP.length+'</b></span><span class="tb-prog-bar"><span style="width:'+Math.round(doneN/tbExLP.length*100)+'%"></span></span></div>';
+    const _stars=tbExLP.map(function(e){const _d=rec[e.id]&&rec[e.id].done;return '<span class="'+(_d?"ps-on":"ps-off")+'" aria-hidden="true">'+(_d?"★":"☆")+'</span>';}).join("");
+    tbStripHTML='<div class="tb-prog"><span class="prog-stars" role="img" aria-label="စာအုပ်မေးခွန်း '+doneN+' / '+tbExLP.length+' ပြီးပါပြီ">'+_stars+'</span><span>'+(doneN===0?"⭐ ပထမဆုံး ကြယ်လေး ရအောင် Exercise 1 ကနေ စလိုက်ပါ!":doneN===tbExLP.length?"🎉 အားလုံး ပြီးပါပြီ — တော်လိုက်တာ!":"📖 စာအုပ်မေးခွန်း ပြီးပြီ <b>"+doneN+" / "+tbExLP.length+"</b> — ဆက်ကြိုးစားပါ!")+'</span></div>';
   }
   const tbExtraLP=Object.keys(tbExtraFor(lid)).length?tbExtraFor(lid):null;
   let extraCardHTML="";
@@ -5998,8 +5999,10 @@ function renderLessonPage(grade,code,lid,opts){
   }
   if(stepViews){
     const stepBarHTML='<div class="step-bar"><button type="button" class="btn ghost step-prev">← Previous</button><span class="step-pos" role="status"></span><button type="button" class="btn step-next">Next →</button></div>';
-    host.innerHTML=cardHeadHTML
-      +'<nav class="sec-nav" aria-label="Lesson views">'+stepViews.map(function(v,i){return '<a href="#step-view-'+(i+1)+'" data-step-go="'+i+'">'+v.icon+" "+esc(v.label)+'</a>';}).join("")+'</nav>'
+    const _firstStudy=stepViews.findIndex(function(v){return v.study;});
+    host.innerHTML='<div class="lesson-topbar"><button type="button" class="btn ghost lt-back" data-lt-back aria-label="Lesson စာရင်းသို့ ပြန်သွားရန်">←</button><span class="lt-title">'+lessonHeading+'</span></div>'
+      +cardHeadHTML
+      +'<nav class="sec-nav" aria-label="Lesson views"><span class="step-group-label">📖 စာအုပ်မေးခွန်းများ — အစဉ်လိုက် တစ်ဆင့်ချင်း</span>'+stepViews.map(function(v,i){return (i===_firstStudy?'<span class="step-group-label">💡 လေ့လာရန် အကူအညီများ</span>':"")+'<a href="#step-view-'+(i+1)+'" data-step-go="'+i+'"'+(v.study?' class="step-study"':"")+'>'+v.icon+" "+esc(v.label)+'</a>';}).join("")+'</nav>'
       +stepBarHTML
       +stepViews.map(function(v,i){return '<div class="step-view" id="step-view-'+(i+1)+'" data-step-view="'+i+'"'+(i===0?"":" hidden")+'>'+v.html+'</div>';}).join("")
       +stepBarHTML
@@ -6007,6 +6010,7 @@ function renderLessonPage(grade,code,lid,opts){
   }else{
     host.innerHTML=cardHeadHTML+'<nav class="sec-nav" aria-label="Lesson sections">'+lessonSecs.map(function(s){return '<a href="#'+s[0]+'">'+s[1]+'</a>';}).join("")+'</nav>'+lessonSecs.map(function(s){return '<section id="'+s[0]+'">'+s[2]+'</section>';}).join("")+cardTailHTML;
   }
+  host.querySelectorAll("[data-lt-back]").forEach(function(b){b.addEventListener("click",function(){go("lessons");openUnit(code);});});
   document.getElementById("bmLesson").addEventListener("click",()=>{
     const i=bookmarks.lessons.indexOf(lid);
     if(i>=0)bookmarks.lessons.splice(i,1);else bookmarks.lessons.push(lid);
@@ -6375,7 +6379,7 @@ function renderExPage(grade,code,lid,exId){
   }
   const tracks=lessonTracks(lid);
   const ti=ex.audio?tracks.findIndex(t=>t[0]===ex.audio):-1;
-  let h='<div class="card ex-page">'+exCardInnerHTML(ex,lid,tracks,list);
+  let h='<div class="lesson-topbar"><a class="btn ghost lt-back" href="'+lessonRoute+'" aria-label="Lesson သို့ ပြန်သွားရန်">←</a><span class="lt-title">'+esc(isEntry?entryLabel:("Unit "+unit.n+" · Lesson "+lessonNo))+" — Exercise "+esc(ex.id)+'</span></div><div class="card ex-page">'+exCardInnerHTML(ex,lid,tracks,list);
   /* (10) Prev / Next exercise — within this lesson/entry only; at the
      ends, up to the lesson/entry page / forward to Extra Practice.
      Phase 2 E4: at the last exercise, Next goes to the Extra Practice
@@ -6775,7 +6779,7 @@ function bindExPage(host,ctx,ex,ti){
     if(rec&&rec.done)ticks.forEach(function(t){t.setAttribute("aria-pressed","true");});
     const upd=function(){
       const n=ticks.filter(function(t){return t.getAttribute("aria-pressed")==="true";}).length;
-      if(note)note.textContent=n===ticks.length?("✅ ပြီးပါပြီ — Exercise "+ex.id+" done!"):(n?("ပြီးပြီ "+n+" / "+ticks.length):"");
+      if(note)note.textContent=n===ticks.length?("🎉 တော်လိုက်တာ! ⭐ Exercise "+ex.id+" ပြီးပါပြီ — နောက်တစ်ခုကို ဆက်သွားပါ!"):(n?("ပြီးပြီ "+n+" / "+ticks.length):"");
       if(n===ticks.length)exSaveProg(lid,ex.id,{done:true});
     };
     ticks.forEach(function(t){t.addEventListener("click",function(){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")==="true"?"false":"true");upd();});});
@@ -6786,11 +6790,11 @@ function bindExPage(host,ctx,ex,ti){
   if(self){
     const note=host.querySelector(".ex-done-note");
     const rec=(tbExProg[lid]||{})[ex.id];
-    if(rec&&rec.done){self.setAttribute("aria-pressed","true");if(note)note.textContent="✅ ပြီးပါပြီ — Exercise "+ex.id+" done!";}
+    if(rec&&rec.done){self.setAttribute("aria-pressed","true");if(note)note.textContent="🎉 တော်လိုက်တာ! ⭐ Exercise "+ex.id+" ပြီးပါပြီ — နောက်တစ်ခုကို ဆက်သွားပါ!";}
     self.addEventListener("click",function(){
       const on=self.getAttribute("aria-pressed")==="true";
       self.setAttribute("aria-pressed",on?"false":"true");
-      if(!on){exSaveProg(lid,ex.id,{done:true});if(note)note.textContent="✅ ပြီးပါပြီ — Exercise "+ex.id+" done!";}
+      if(!on){exSaveProg(lid,ex.id,{done:true});if(note)note.textContent="🎉 တော်လိုက်တာ! ⭐ Exercise "+ex.id+" ပြီးပါပြီ — နောက်တစ်ခုကို ဆက်သွားပါ!";}
       else if(note)note.textContent="";
     });
   }

@@ -1,15 +1,15 @@
 {
   "generatedFrom": "index.full.html",
-  "buildId": "33310a826e42",
+  "buildId": "0c3344e0b0c4",
   "index": {
-    "bytes": 237752,
-    "md5": "7a157256ae6b9bb76e4f5d21427ff333"
+    "bytes": 241804,
+    "md5": "76feffbe50c7c7b6a7b8efb39b2c52f6"
   },
   "sw": {
     "file": "sw.js",
     "bytes": 9924,
-    "md5": "8816d214a8e5a98f153fec5e3b291c26",
-    "buildId": "33310a826e42"
+    "md5": "be97babb31bd9e388f4a6715e1704731",
+    "buildId": "0c3344e0b0c4"
   },
   "files": {
     "g1": {
@@ -58,9 +58,9 @@
       "md5": "db03a0a9963439a88eef9c6ffa5f0c28"
     },
     "app": {
-      "file": "data/app.7965246981.js",
-      "bytes": 1275176,
-      "md5": "79652469814d2b65127238f085994bcf"
+      "file": "data/app.889ccfb7aa.js",
+      "bytes": 1277645,
+      "md5": "889ccfb7aa25742f5fe9588ce24b3cee"
     }
   },
   "phase3": [

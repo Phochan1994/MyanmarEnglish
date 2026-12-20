@@ -1461,6 +1461,47 @@ header.top .stat{font-size:12.5px}
   .unit-card{overflow-wrap:break-word}
 }
 </style>
+<style>
+/* v494 AI-consulted usability round 2 (Gemini + Claude advice, Dec 20 2026) */
+body{font-size:17px;line-height:1.75}
+p,li{line-height:1.8}
+.ex-instr{font-size:21px;line-height:1.55}
+.ex-explain{font-size:16.5px}
+.ex-explain p{line-height:1.85}
+.ex-ref{font-size:13px}
+.small{line-height:1.75}
+/* 3. Audio: one obvious set, big play */
+.dlg-playbtn{width:60px;height:60px;font-size:25px}
+.dlg-foot .btn{min-height:48px;font-size:15px;padding:10px 16px}
+.dlg-open-btn{font-size:14px!important;min-height:44px;opacity:.92}
+.dlg-seek{height:32px}
+/* 4. Sticky lesson/exercise top bar + uncropped banner */
+.lesson-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px 12px;margin:0 0 12px}
+.lesson-topbar .lt-back{min-height:44px;flex:none}
+.lesson-topbar .lt-title{font-weight:800;font-size:16.5px;line-height:1.45;flex:1;min-width:0}
+.reader-img{height:auto;max-height:170px;object-fit:contain;background:var(--surface2)}
+@media(max-width:767px){.reader-img{max-height:120px}.lesson-topbar .lt-title{font-size:15.5px}}
+/* 2. Lesson step groups */
+.step-group-label{font-weight:800;color:var(--brand-dark);margin:4px 2px 2px;font-size:15px;flex:1 1 100%}
+.sec-nav a.step-study{opacity:.92;border-style:dashed}
+/* 5. Encouraging progress stars */
+.prog-stars{display:inline-flex;gap:3px;font-size:24px;line-height:1;vertical-align:middle}
+.prog-stars .ps-on{color:#e8a100}
+.prog-stars .ps-off{color:var(--line)}
+.tb-prog{font-size:16px}
+.continue-card{border-width:3px}
+.continue-card .big{font-size:22px}
+.continue-card .btn{min-height:52px;font-size:17px;padding:12px 22px}
+.ex-done-note{font-size:17px}
+/* 6. Grade picker simplify */
+.gp-card .gp-name{font-size:26px}
+.gp-card .gp-mm{font-size:14.5px}
+.gp-stats .gp-stat{font-size:13.5px}
+/* 1. Nav 5 + More */
+.nav-extra .nav-item{min-height:44px}
+.fm-more summary{min-height:48px;display:flex;align-items:center;padding:10px 12px;font-weight:700;cursor:pointer;list-style:none}
+@media(max-width:767px){.nav-item{font-size:12px}.nav-item .nav-ico{font-size:20px}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -1488,19 +1529,19 @@ header.top .stat{font-size:12.5px}
     <button class="nav-item" role="tab" data-nav="home" aria-selected="true"><span class="nav-ico">🏠</span> ပင်မ</button>
     <button class="nav-item" role="tab" data-nav="lessons" aria-selected="false"><span class="nav-ico">📚</span> သင်ခန်းစာ</button>
     <button class="nav-item" role="tab" data-nav="vocab" aria-selected="false"><span class="nav-ico">🔤</span> စကားလုံး</button>
-    <button class="nav-item" role="tab" data-nav="practice" aria-selected="false"><span class="nav-ico">✏️</span> လေ့ကျင့်</button>
-    <button class="nav-item" role="tab" data-nav="exam" aria-selected="false"><span class="nav-ico">📝</span> စာမေးပွဲ</button>
-    <button class="nav-item" role="tab" data-nav="paper" aria-selected="false"><span class="nav-ico">👩‍🏫</span> ဆရာ</button>
-    <button class="nav-item" role="tab" data-nav="teachercenter" aria-selected="false"><span class="nav-ico">🏫</span> ဆရာစင်တာ</button>
-    <button class="nav-item" role="tab" data-nav="grammarcenter" aria-selected="false"><span class="nav-ico">🧩</span> Grammar Center</button>
+    <button class="nav-item" role="tab" data-nav="practice" aria-selected="false"><span class="nav-ico">✏️</span> လေ့ကျင့်ခန်း</button>
+    <button class="nav-item" role="tab" data-nav="progress" aria-selected="false"><span class="nav-ico">⭐</span> တိုးတက်မှု</button>
     <button class="nav-item" role="tab" data-nav="more" aria-selected="false"><span class="nav-ico">☰</span> နောက်ထပ်</button>
   </div>
   <div class="nav-extra">
     <div class="nav-label">နောက်ထပ်</div>
+    <button class="nav-item" data-goto="exam">📝 စာမေးပွဲ</button>
+    <button class="nav-item" data-goto="paper">👩‍🏫 ဆရာ — မေးခွန်းစာရွက်</button>
+    <button class="nav-item" data-goto="teachercenter">🏫 ဆရာစင်တာ</button>
+    <button class="nav-item" data-goto="grammarcenter">🧩 Grammar Center</button>
+    <button class="nav-item" data-goto="grammar">📖 Grammar — သင်ခန်းစာအလိုက်</button>
     <button class="nav-item" data-goto="teacher" id="navTeacherBtn">📖 Offline အဖြေများ</button>
     <button class="nav-item" data-goto="camera">📷 Camera Solver</button>
-    <button class="nav-item" data-goto="grammar">📖 Grammar</button>
-    <button class="nav-item" data-goto="progress">📊 တိုးတက်မှု</button>
     <button class="nav-item" data-goto="settings">⚙️ ဆက်တင်</button>
     <button class="nav-item" data-goto="about">ℹ️ About / အကူအညီ</button>
   </div>
@@ -1510,11 +1551,19 @@ header.top .stat{font-size:12.5px}
   <button type="button" class="fm-link" data-goto="home">🏠 ပင်မ</button>
   <button type="button" class="fm-link" data-goto="lessons">📚 သင်ခန်းစာ</button>
   <button type="button" class="fm-link" data-goto="vocab">🔤 စကားလုံး</button>
-  <button type="button" class="fm-link" data-goto="practice">✏️ လေ့ကျင့်</button>
+  <button type="button" class="fm-link" data-goto="practice">✏️ လေ့ကျင့်ခန်း</button>
+  <button type="button" class="fm-link" data-goto="progress">⭐ တိုးတက်မှု</button>
+  <details class="fm-more"><summary>☰ နောက်ထပ်</summary>
   <button type="button" class="fm-link" data-goto="exam">📝 စာမေးပွဲ</button>
-  <button type="button" class="fm-link" data-goto="paper">👩‍🏫 ဆရာ</button>
+  <button type="button" class="fm-link" data-goto="paper">👩‍🏫 ဆရာ — မေးခွန်းစာရွက်</button>
   <button type="button" class="fm-link" data-goto="teachercenter">🏫 ဆရာစင်တာ</button>
   <button type="button" class="fm-link" data-goto="grammarcenter">🧩 Grammar Center</button>
+  <button type="button" class="fm-link" data-goto="grammar">📖 Grammar — သင်ခန်းစာအလိုက်</button>
+  <button type="button" class="fm-link" data-goto="teacher">📖 Offline အဖြေများ</button>
+  <button type="button" class="fm-link" data-goto="camera">📷 Camera Solver</button>
+  <button type="button" class="fm-link" data-goto="settings">⚙️ ဆက်တင်</button>
+  <button type="button" class="fm-link" data-goto="about">ℹ️ About / အကူအညီ</button>
+  </details>
   <button type="button" class="fm-link fm-back" id="focusMenuBack">← Back to Lesson</button>
 </div>
 <main class="wrap">
@@ -1607,7 +1656,7 @@ header.top .stat{font-size:12.5px}
 <section class="view" id="view-gradepicker">
   <div class="grade-picker" aria-label="အတန်း ရွေးရန်">
     <h2 class="gp-title">အတန်း ရွေးရန် — Choose your grade</h2>
-    <p class="sub">အတန်း ရွေး/ပြောင်းတာကို ဒီ စာမျက်နှာ တစ်နေရာတည်းကနေပဲ လုပ်ပါတယ်။ ကတ်ကို နှိပ်ရင် အဲဒီ အတန်းကို ပြောင်းသွားပြီး Home၊ Lessons၊ Vocabulary၊ Progress၊ Streak နဲ့ Badge အားလုံး အဲဒီ အတန်းအတိုင်း ပြောင်းသွားပါမယ်။ အတန်း တစ်ခုချင်းစီရဲ့ တိုးတက်မှုကို သီးခြားစီ သိမ်းထားပါတယ်။</p>
+    <p class="sub">ကိုယ့်အတန်းကို နှိပ်ပါ — တိုးတက်မှုကို အတန်းတစ်ခုချင်းစီ သီးခြား သိမ်းထားပါတယ်။</p>
     <div class="gp-grid">
       <button type="button" class="gp-card gp1" data-grade-card="1" aria-label="Grade 1 ရွေးရန်">
         <span class="gp-imgwrap"><img class="gp-img" src="/images/grade-cards/g1.webp" alt="Grade 1 English learning illustration" width="1248" height="832" loading="lazy" decoding="async" /><span class="gp-imglabel">Grade 1</span></span>
@@ -1714,6 +1763,11 @@ header.top .stat{font-size:12.5px}
   <h2>နောက်ထပ်</h2>
   <p class="sub">အဆင့်မြင့် ကိရိယာတွေကို ဒီမှာ စုထားပါတယ်။</p>
   <div class="more-list">
+    <button class="home-action" data-goto="exam"><span class="ha-ico">📝</span><span><span class="ha-title">စာမေးပွဲ</span><br><span class="ha-desc">အချိန်တိုင်းတာနဲ့ လေ့ကျင့်စာမေးပွဲ ဖြေရန်</span></span></button>
+    <button class="home-action" data-goto="paper"><span class="ha-ico">👩‍🏫</span><span><span class="ha-title">ဆရာ — မေးခွန်းစာရွက်</span><br><span class="ha-desc">A4 ပုံနှိပ်မေးခွန်းစာရွက် + အဖြေလွှာ ထုတ်ရန်</span></span></button>
+    <button class="home-action" data-goto="teachercenter"><span class="ha-ico">🏫</span><span><span class="ha-title">ဆရာစင်တာ</span><br><span class="ha-desc">ဆရာလမ်းညွှန် · မေးခွန်းထုတ်စက် · Lesson Plan</span></span></button>
+    <button class="home-action" data-goto="grammarcenter"><span class="ha-ico">🧩</span><span><span class="ha-title">Grammar Center</span><br><span class="ha-desc">အခြေခံကနေ အဆင့်မြင့်အထိ သဒ္ဒါ အပြည့်အစုံ</span></span></button>
+    <button class="home-action" data-goto="grammar"><span class="ha-ico">📖</span><span><span class="ha-title">Grammar — သင်ခန်းစာအလိုက်</span><br><span class="ha-desc">Lesson တစ်ခုချင်းစီ၏ Grammar ရှင်းလင်းချက်နဲ့ လေ့ကျင့်ခန်း</span></span></button>
     <button class="home-action" data-goto="teacher"><span class="ha-ico" id="moreTeacherIco">📖</span><span><span class="ha-title" id="moreTeacherTitle">Offline အဖြေများ</span><br><span class="ha-desc">Grammar နဲ့ စကားလုံးအကြောင်း မြန်မာလို မေးရန်</span></span></button>
     <button class="home-action" data-goto="camera"><span class="ha-ico">📷</span><span><span class="ha-title">Camera Solver</span><br><span class="ha-desc">စာအုပ်မေးခွန်းကို ဓာတ်ပုံရိုက်ပြီး ဖြေရှင်းရန်</span></span></button>
     <button class="home-action" data-goto="solver"><span class="ha-ico">✏️</span><span><span class="ha-title">မေးခွန်းဖြေရှင်းသူ</span><br><span class="ha-desc">မေးခွန်း ရိုက်ထည့်ရင် အဖြေနဲ့ ရှင်းလင်းချက် ရရန်</span></span></button>
@@ -2587,7 +2641,7 @@ header.top .stat{font-size:12.5px}
 (function(){
 "use strict";
 var GRADE_META={grades:[1,2,3,4,5,6,7,10]};
-var FILES={"app":"/data/app.7965246981.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
+var FILES={"app":"/data/app.889ccfb7aa.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
 window.GRADE_META=GRADE_META; window.__DATA_FILES=FILES;
 function pickGrade(){
   var h=window.location.hash||"", m;
