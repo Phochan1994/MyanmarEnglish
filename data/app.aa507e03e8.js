@@ -4,7 +4,33 @@ let UNITS=(window.__D&&window.__D.UNITS)||[];
 let REVIEWS=(window.__D&&window.__D.REVIEWS)||[];
 let G6_PROJECTS=(window.__D&&window.__D.G6_PROJECTS)||[];
 let G6_POEMS=(window.__D&&window.__D.G6_POEMS)||[];
-let ALL_UNITS=UNITS.concat(REVIEWS,G6_PROJECTS,G6_POEMS);
+/* v492 (user order 20 Dec 2026): Reviews/Projects/Poems sit at their exact
+   textbook position, interleaved with the units — never grouped at the end.
+   bookOrder(units, reviews, projects, poems, every): after every `every`
+   units insert the next Review, then Project, then Poem (whichever exist).
+   G1/G2/G3 (8 units) + G4/G5 (10 units): every=2, R then P.
+   G6/G7 (12 units): every=3, R then P then PO. G10 (12 units): every=3,
+   R then PO (no projects). Every surface iterates ALL_UNITS (grade grid,
+   learning path, sidebar, lesson Prev/Next, Continue Learning, search),
+   so this one merge fixes the order everywhere. Entries are the same
+   objects — counts, codes, images and TOTL are unchanged; no locking. */
+function bookOrder(units,reviews,projects,poems,every){
+  const out=[];let ri=0,pi=0,poi=0;
+  (units||[]).forEach((u,i)=>{
+    out.push(u);
+    if((i+1)%every===0){
+      if(reviews&&ri<reviews.length)out.push(reviews[ri++]);
+      if(projects&&pi<projects.length)out.push(projects[pi++]);
+      if(poems&&poi<poems.length)out.push(poems[poi++]);
+    }
+  });
+  /* safety: never drop an entry if counts ever diverge from the pattern */
+  while(reviews&&ri<reviews.length)out.push(reviews[ri++]);
+  while(projects&&pi<projects.length)out.push(projects[pi++]);
+  while(poems&&poi<poems.length)out.push(poems[poi++]);
+  return out;
+}
+let ALL_UNITS=bookOrder(UNITS,REVIEWS,G6_PROJECTS,G6_POEMS,3);
 /* Per-unit study content: summary (MM), grammar focus, practice passage theme */
 let UNIT_INFO=(window.__D&&window.__D.UNIT_INFO)||{};
 let VOCAB=(window.__D&&window.__D.VOCAB)||[];
@@ -219,7 +245,7 @@ let PROJECTS=[];
 let TOTL=54;
 if(CUR_GRADE===5){
   UNITS=G5_UNITS; REVIEWS=G5_REVIEWS; PROJECTS=G5_PROJECTS;
-  ALL_UNITS=G5_UNITS.concat(G5_REVIEWS,G5_PROJECTS);
+  ALL_UNITS=bookOrder(G5_UNITS,G5_REVIEWS,G5_PROJECTS,[],2);
   UNIT_INFO=G5_UNIT_INFO; VOCAB=G5_VOCAB; QB=G5_QB; TEXTBOOK=G5_TEXTBOOK; GRAMMAR=G5_GRAMMAR;
   TF_BANK=G5_TF.slice(); REARRANGE=G5_REARRANGE; TRANSLATE=G5_TRANSLATE; ERRORS=G5_ERRORS.slice(); READING=G5_READING; MATCHING=G5_MATCHING;
   TOTL=30;
@@ -526,7 +552,7 @@ let POEMS=[];
 if(CUR_GRADE===6){PROJECTS=G6_PROJECTS;POEMS=G6_POEMS;}
 if(CUR_GRADE===7){
   UNITS=G7_UNITS; REVIEWS=G7_REVIEWS; PROJECTS=G7_PROJECTS; POEMS=G7_POEMS;
-  ALL_UNITS=G7_UNITS.concat(G7_REVIEWS,G7_PROJECTS,G7_POEMS);
+  ALL_UNITS=bookOrder(G7_UNITS,G7_REVIEWS,G7_PROJECTS,G7_POEMS,3);
   UNIT_INFO=G7_UNIT_INFO; VOCAB=G7_VOCAB; QB=G7_QB; TEXTBOOK=G7_TEXTBOOK; GRAMMAR=G7_GRAMMAR;
   TF_BANK=G7_TF.slice(); REARRANGE=G7_REARRANGE; TRANSLATE=G7_TRANSLATE; ERRORS=G7_ERRORS.slice(); READING=G7_READING; MATCHING=G7_MATCHING;
 }
@@ -661,7 +687,7 @@ let G4_READING={};
 })();
 if(CUR_GRADE===4){
   UNITS=G4_UNITS; REVIEWS=G4_REVIEWS; PROJECTS=G4_PROJECTS; POEMS=[];
-  ALL_UNITS=G4_UNITS.concat(G4_REVIEWS,G4_PROJECTS);
+  ALL_UNITS=bookOrder(G4_UNITS,G4_REVIEWS,G4_PROJECTS,[],2);
   UNIT_INFO=G4_UNIT_INFO; VOCAB=G4_VOCAB; QB=G4_QB; TEXTBOOK=G4_TEXTBOOK; GRAMMAR=G4_GRAMMAR;
   TF_BANK=G4_TF.slice(); REARRANGE=G4_REARRANGE; TRANSLATE=G4_TRANSLATE; ERRORS=G4_ERRORS.slice(); READING=G4_READING; MATCHING=G4_MATCHING;
 }
@@ -779,7 +805,7 @@ let G1_READING={};
 })();
 if(CUR_GRADE===1){
   UNITS=G1_UNITS; REVIEWS=G1_REVIEWS; PROJECTS=G1_PROJECTS; POEMS=[];
-  ALL_UNITS=G1_UNITS.concat(G1_REVIEWS,G1_PROJECTS);
+  ALL_UNITS=bookOrder(G1_UNITS,G1_REVIEWS,G1_PROJECTS,[],2);
   UNIT_INFO=G1_UNIT_INFO; VOCAB=G1_VOCAB; QB=G1_QB; TEXTBOOK=G1_TEXTBOOK; GRAMMAR=G1_GRAMMAR;
   TF_BANK=G1_TF.slice(); REARRANGE=G1_REARRANGE; TRANSLATE=G1_TRANSLATE; ERRORS=G1_ERRORS.slice(); READING=G1_READING; MATCHING=G1_MATCHING;
 }
@@ -897,7 +923,7 @@ let G3_READING={};
 })();
 if(CUR_GRADE===3){
   UNITS=G3_UNITS; REVIEWS=G3_REVIEWS; PROJECTS=G3_PROJECTS; POEMS=[];
-  ALL_UNITS=G3_UNITS.concat(G3_REVIEWS,G3_PROJECTS);
+  ALL_UNITS=bookOrder(G3_UNITS,G3_REVIEWS,G3_PROJECTS,[],2);
   UNIT_INFO=G3_UNIT_INFO; VOCAB=G3_VOCAB; QB=G3_QB; TEXTBOOK=G3_TEXTBOOK; GRAMMAR=G3_GRAMMAR;
   TF_BANK=G3_TF.slice(); REARRANGE=G3_REARRANGE; TRANSLATE=G3_TRANSLATE; ERRORS=G3_ERRORS.slice(); READING=G3_READING; MATCHING=G3_MATCHING;
 }
@@ -1015,7 +1041,7 @@ let G2_READING={};
 })();
 if(CUR_GRADE===2){
   UNITS=G2_UNITS; REVIEWS=G2_REVIEWS; PROJECTS=G2_PROJECTS; POEMS=[];
-  ALL_UNITS=G2_UNITS.concat(G2_REVIEWS,G2_PROJECTS);
+  ALL_UNITS=bookOrder(G2_UNITS,G2_REVIEWS,G2_PROJECTS,[],2);
   UNIT_INFO=G2_UNIT_INFO; VOCAB=G2_VOCAB; QB=G2_QB; TEXTBOOK=G2_TEXTBOOK; GRAMMAR=G2_GRAMMAR;
   TF_BANK=G2_TF.slice(); REARRANGE=G2_REARRANGE; TRANSLATE=G2_TRANSLATE; ERRORS=G2_ERRORS.slice(); READING=G2_READING; MATCHING=G2_MATCHING;
 }
@@ -1138,7 +1164,7 @@ let G10_READING={};
 })();
 if(CUR_GRADE===10){
   UNITS=G10_UNITS; REVIEWS=G10_REVIEWS; PROJECTS=G10_PROJECTS; POEMS=G10_POEMS;
-  ALL_UNITS=G10_UNITS.concat(G10_REVIEWS,G10_PROJECTS,G10_POEMS);
+  ALL_UNITS=bookOrder(G10_UNITS,G10_REVIEWS,G10_PROJECTS,G10_POEMS,3);
   UNIT_INFO=G10_UNIT_INFO; VOCAB=G10_VOCAB; QB=G10_QB; TEXTBOOK=G10_TEXTBOOK; GRAMMAR=G10_GRAMMAR;
   TF_BANK=G10_TF.slice(); REARRANGE=G10_REARRANGE; TRANSLATE=G10_TRANSLATE; ERRORS=G10_ERRORS.slice(); READING=G10_READING; MATCHING=G10_MATCHING;
 }
@@ -5296,8 +5322,8 @@ function renderCrumbs(parts,host){
   }).join("")+"</ol></nav>";
 }
 /* renderSideNav(grade, currentCode, currentLid, host) — the whole grade's
-   ALL_UNITS as <details> groups: units first, then review / project /
-   poem groups (ALL_UNITS concat order). Each <summary> shows the group
+   ALL_UNITS as <details> groups in exact textbook order (v492:
+   Review / Project / Poem groups interleaved after their units). Each <summary> shows the group
    label plus "done x/y" from lessonsDone; lesson rows reuse the
    .lesson-row markup of renderUnitPage; the current lesson row carries
    aria-current="true" (highlighted by the E1 CSS) and the current
