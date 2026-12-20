@@ -86,7 +86,7 @@
 <script>try{var _a11y=JSON.parse(localStorage.getItem("g6_a11y")||"null");if(_a11y){var _h=document.documentElement;_h.setAttribute("data-a11y-fs",_a11y.fs||"normal");_h.setAttribute("data-a11y-lh",_a11y.lh||"normal");if(_a11y.contrast)_h.setAttribute("data-a11y-contrast","high");if(_a11y.dyslexia)_h.setAttribute("data-a11y-font","dyslexia");}}catch(e){}</script>
 <style>
 :root{
-  --bg:#f4f7f3; --surface:#ffffff; --surface2:#eef4ee; --ink:#1c2b22; --muted:#5b6f62;
+  --bg:#f4f7f3; --surface:#ffffff; --surface2:#eef4ee; --ink:#1c2b22; --muted:#42564a;
   --line:#d8e2d8; --brand:#0f7a5c; --brand-dark:#0a5c45; --accent:#e8a020; --accent-soft:#fdf3dd;
   --good:#177245; --good-bg:#e2f3e8; --bad:#b3362b; --bad-bg:#fbe7e4; --radius:14px;
   --shadow:0 2px 10px rgba(20,50,35,.08);
@@ -1438,6 +1438,29 @@ body.tts-bar-on #view-games .card,body.tts-bar-on #sbStage,body.tts-bar-on #sbSt
 }
 html.pwa-standalone #pwaInstallCard,html.pwa-standalone #hdrInstallWrap{display:none!important}
 </style>
+<style>
+/* v493 child-usability round 1 */
+.btn.small,header.top .btn.small,.sel-chip.small,.chip,.star,.grade-switch button,.home-top .grade-switch button,.grade-banner .gb-btn,.msg .speak-controls .btn,.nav-extra .nav-item{min-height:44px!important}
+.star{min-width:44px}
+.small{font-size:14.5px}
+.unit-card .uno{font-size:13.5px}
+.nav-item{font-size:12.5px!important}
+.path-lab{font-size:12.5px}
+.cto-nm{font-size:12.5px}
+.goal-ring .gr-txt{font-size:12.5px}
+header.top .stat{font-size:12.5px}
+.search-group{font-weight:800;margin:14px 0 6px;font-size:15px}
+.unit-card{display:block;text-align:left;width:100%}
+.unit-lessons{margin:6px 0 10px}
+.unit-lessons summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:14.5px;color:var(--brand-dark);padding:6px 2px}
+.unit-open{margin-top:2px}
+@media(max-width:640px){
+  body.ex-focus #focusMenuBtn{top:auto;bottom:84px;right:12px}
+  body.ex-focus #focusMenuPanel{top:auto;bottom:144px;right:12px;max-height:calc(100vh - 170px);overflow:auto}
+  body.ex-focus .wrap{padding-bottom:150px}
+  .unit-card{overflow-wrap:break-word}
+}
+</style>
 </head>
 <body>
 <header class="top">
@@ -2564,7 +2587,7 @@ html.pwa-standalone #pwaInstallCard,html.pwa-standalone #hdrInstallWrap{display:
 (function(){
 "use strict";
 var GRADE_META={grades:[1,2,3,4,5,6,7,10]};
-var FILES={"app":"/data/app.aa507e03e8.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
+var FILES={"app":"/data/app.7965246981.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
 window.GRADE_META=GRADE_META; window.__DATA_FILES=FILES;
 function pickGrade(){
   var h=window.location.hash||"", m;

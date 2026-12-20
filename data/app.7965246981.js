@@ -5295,9 +5295,10 @@ function renderUnits(){
     return true;
   }).map(u=>{
     const code=unitCodeOf(u);
-    return '<button class="unit-card'+""+'" data-unit="'+code+'">'+unitImgHTML(u)+'<div class="uno">'+(u.review?"REVIEW":u.project?"PROJECT":u.poem?"POEM":"UNIT "+u.n)+""+'</div><div class="utitle">'+esc(u.title)+'</div>'+""+'<ul>'+u.lessons.map((l,i)=>{const id=lessonIdFor(u,i);return "<li>"+esc(l)+(bookmarks.lessons.includes(id)?" ⭐":"")+(lessonsDone.includes(id)?" ✅":"")+"</li>"}).join("")+"</ul></button>";
+    const openAttr=(window.innerWidth>640)?" open":"";
+    return '<div class="unit-card">'+unitImgHTML(u)+'<div class="uno">'+(u.review?"REVIEW":u.project?"PROJECT":u.poem?"POEM":"UNIT "+u.n)+'</div><div class="utitle">'+esc(u.title)+'</div><details class="unit-lessons"'+openAttr+'><summary>Lesson '+u.lessons.length+' ခု — စာအုပ်အစဉ်အတိုင်း ကြည့်ရန်</summary><ul>'+u.lessons.map((l,i)=>{const id=lessonIdFor(u,i);return "<li>"+esc(l)+(bookmarks.lessons.includes(id)?" ⭐":"")+(lessonsDone.includes(id)?" ✅":"")+"</li>"}).join("")+'</ul></details><button type="button" class="btn small unit-open" data-unit="'+code+'">ဖွင့်ရန် →</button></div>';
   }).join("")||'<p class="muted">စစ်ထုတ်ချက်နဲ့ ကိုက်တဲ့ Unit မရှိပါ။</p>';
-  grid.querySelectorAll("[data-unit]").forEach(b=>b.addEventListener("click",()=>openUnit(b.dataset.unit)));
+  grid.querySelectorAll("button[data-unit]").forEach(b=>b.addEventListener("click",()=>openUnit(b.dataset.unit)));
   renderLessonSearch(f);
 }
 /* ============ TEXTBOOK PLATFORM — BREADCRUMBS + SIDEBAR (Phase 1, E5) ============
@@ -5408,9 +5409,11 @@ function renderLessonSearch(f){
       }
     });
   })});
-  const allHits=hits.concat(exHits);
-  host.innerHTML=allHits.length?'<div class="card"><b>ရှာတွေ့သော Lesson '+allHits.length+' ခု:</b>'+allHits.slice(0,10).map(h=>h.route?'<a class="lesson-row" href="'+h.route+'" style="text-decoration:none"><span>'+esc(h.label)+'</span><span>→</span></a>':'<button class="lesson-row" data-lesson="'+h.id+'" data-unitcode="'+unitCodeOf(h.u)+'"><span>'+esc(h.title)+' <span class="muted small">('+(h.u.review?"Review":"Unit "+h.u.n)+')</span></span><span>→</span></button>').join("")+"</div>":'<div class="card muted">“'+esc(f)+'” နဲ့ ကိုက်တဲ့ Lesson မတွေ့ပါ။ စာလုံးပေါင်း ပြန်စစ်ပြီး တခြား စကားလုံးနဲ့ ရှာကြည့်ပါ။</div>';
-  const ug=document.getElementById("unitGrid"); if(ug)ug.style.display=allHits.length?"":"none";
+  const totalHits=hits.length+exHits.length;
+  const lessonRows=hits.slice(0,10).map(h=>'<button class="lesson-row" data-lesson="'+h.id+'" data-unitcode="'+unitCodeOf(h.u)+'"><span>'+esc(h.title)+' <span class="muted small">('+(h.u.review?"Review":h.u.project?"Project":h.u.poem?"Poem":"Unit "+h.u.n)+')</span></span><span>→</span></button>').join("");
+  const exRows=exHits.slice(0,10).map(h=>'<a class="lesson-row" href="'+h.route+'" style="text-decoration:none"><span>'+esc(h.label)+'</span><span>→</span></a>').join("");
+  host.innerHTML=totalHits?'<div class="card"><b>ရှာတွေ့တာ — Lesson '+hits.length+' ခု · Exercise '+exHits.length+' ခု</b>'+(hits.length?'<div class="search-group">📖 Lesson များ ('+hits.length+')</div>'+lessonRows+(hits.length>10?'<p class="muted small">နောက်ထပ် Lesson '+(hits.length-10)+' ခု ရှိသေးသည် — စကားလုံး ပိုတိတိကျကျ ရိုက်ရှာပါ။</p>':""):"")+(exHits.length?'<div class="search-group">✏️ Exercise များ ('+exHits.length+')</div>'+exRows+(exHits.length>10?'<p class="muted small">နောက်ထပ် Exercise '+(exHits.length-10)+' ခု ရှိသေးသည် — စကားလုံး ပိုတိတိကျကျ ရိုက်ရှာပါ။</p>':""):"")+"</div>":'<div class="card muted">“'+esc(f)+'” နဲ့ ကိုက်တဲ့ Lesson / Exercise မတွေ့ပါ။ စာလုံးပေါင်း ပြန်စစ်ပြီး တခြား စကားလုံးနဲ့ ရှာကြည့်ပါ။</div>';
+  const ug=document.getElementById("unitGrid"); if(ug)ug.style.display=totalHits?"":"none";
   host.querySelectorAll("[data-lesson]").forEach(b=>b.addEventListener("click",()=>openLesson(b.dataset.unitcode,b.dataset.lesson)));
 }
 /* ============ TEXTBOOK PLATFORM — UNIT OVERVIEW PAGE (Phase 1, E3) ============
