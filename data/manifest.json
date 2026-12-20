@@ -1,15 +1,15 @@
 {
   "generatedFrom": "index.full.html",
-  "buildId": "0f9dcd35a4a2",
+  "buildId": "cfddfa6f36a5",
   "index": {
-    "bytes": 236316,
-    "md5": "8e342bf543289f44ddb2e8f8b629144b"
+    "bytes": 236626,
+    "md5": "11d28a350bc2da5f3a1a9fb673d5ad3b"
   },
   "sw": {
     "file": "sw.js",
     "bytes": 9924,
-    "md5": "39eac2f246c0a4290002f7ad96488c83",
-    "buildId": "0f9dcd35a4a2"
+    "md5": "a0dfef0684e7dd2810d09faef1088e52",
+    "buildId": "cfddfa6f36a5"
   },
   "files": {
     "g1": {
@@ -58,9 +58,9 @@
       "md5": "db03a0a9963439a88eef9c6ffa5f0c28"
     },
     "app": {
-      "file": "data/app.457af624f7.js",
-      "bytes": 1260116,
-      "md5": "457af624f70456814b4d6beab7e690e4"
+      "file": "data/app.9e97dd6d58.js",
+      "bytes": 1272598,
+      "md5": "9e97dd6d586ee2d65988bb890c6c72df"
     }
   },
   "phase3": [
@@ -107,7 +107,7 @@
     {
       "file": "sitemap.xml",
       "bytes": 587153,
-      "md5": "b06eccf10a32a28a513abaea8b0f1630"
+      "md5": "d55c4b8686b77e05cbab6e6d8b0ed703"
     },
     {
       "file": "robots.txt",

@@ -2881,11 +2881,11 @@ function tbExCardsHTML(lid,list,tracks,match){
       h+='<div class="tb-ex-block"><div class="tb-ex-top"><span class="pill book">📖 စာအုပ်မေးခွန်း / Textbook Exercise</span><b>Exercise '+esc(ex.id)+' — '+esc(ex.instruction)+'</b><a class="tb-open" href="'+exRoute+'">Open exercise →</a></div>';
       if(ti>=0){ if(match&&match.used)match.used[ti]=true; h+=dlgAudioCardHTML(tracks[ti],ti,lid,"Exercise "+ex.id,exInstructionShort(ex)); }
       if(CUR_GRADE===4&&lid==="U1L1"&&ex.id==="1A")h+=tbIllusHTML(TB_ILLUS_1A,TB_ILLUS_1A_ALT,TB_ILLUS_1A_CAP);
-      h+='<div class="tb-spk-grid">'+ex.speakers.map((sp,i)=>'<div class="speaker-card"><div class="spk-name">'+esc(sp.name||"")+'</div><p class="spk-text">'+esc(sp.text||"")+'</p>'+(ti>=0?'<button type="button" class="btn small spk-play" data-tb-play="'+ti+'"'+lrSegStamp(ex.audio,lid,ex.id,i)+' aria-label="စာအုပ်အသံ နားထောင်ရန် — '+esc(sp.name||"")+'">▶ Listen — စာအုပ်အသံ</button>':"")+'</div>').join("")+'</div></div>';
+      h+='<div class="tb-spk-grid">'+ex.speakers.map((sp,i)=>'<div class="speaker-card"><div class="spk-name">'+esc(sp.name||"")+'</div><p class="spk-text">'+esc(sp.text||"")+'</p>'+(ti>=0?'<button type="button" class="btn small spk-play" data-tb-play="'+ti+'"'+lrSegStamp(ex.audio,lid,ex.id,i)+' aria-label="စာအုပ်အသံ နားထောင်ရန် — '+esc(sp.name||"")+'">▶ Listen — စာအုပ်အသံ</button>':"")+'</div>').join("")+'</div>'+exExplainHTML(ex,true)+'</div>';
     }else{
       if(ex.audio){ const ti=tracks.findIndex(t=>t[0]===ex.audio); if(ti>=0&&match&&match.used)match.used[ti]=true; }
       const first=tbExFirstLine(ex);
-      h+='<div class="tb-ex-card"><div class="tb-ex-top"><b>Exercise '+esc(ex.id)+' — '+esc(ex.instruction)+'</b><a class="tb-open" href="'+exRoute+'">Open exercise →</a></div>'+((CUR_GRADE===4&&lid==="U1L1"&&ex.id==="3A")?tbIllusHTML(TB_ILLUS_3A,TB_ILLUS_3A_ALT,TB_ILLUS_3A_CAP):"")+(first?'<p class="tb-ex-first">'+esc(first)+'</p>':"")+'</div>';
+      h+='<div class="tb-ex-card"><div class="tb-ex-top"><b>Exercise '+esc(ex.id)+' — '+esc(ex.instruction)+'</b><a class="tb-open" href="'+exRoute+'">Open exercise →</a></div>'+((CUR_GRADE===4&&lid==="U1L1"&&ex.id==="3A")?tbIllusHTML(TB_ILLUS_3A,TB_ILLUS_3A_ALT,TB_ILLUS_3A_CAP):"")+(first?'<p class="tb-ex-first">'+esc(first)+'</p>':"")+exExplainHTML(ex,true)+'</div>';
     }
   });
   return h;
@@ -6073,6 +6073,107 @@ function exSaveProg(lid,exId,patch){
   tbExProg[lid][exId]=cur;
   store.set(skKey("g6_tb_ex"),tbExProg); /* Phase 2 E4 / D5: grade-generic key — for Grade 4 this IS the existing g4_tb_ex key, so no progress is lost */
 }
+/* v491: Burmese explanation below every textbook exercise.
+   Derived only from ex.instruction + ex.kind + ex.activity (+ audio/
+   pictures presence). No answers invented, textbook text untouched,
+   text only — no voice/TTS. Steps are detected in instruction order. */
+function exExplainInfo(ex){
+  const ins=String((ex&&ex.instruction)||"").toLowerCase();
+  const act=String((ex&&ex.activity)||"").toLowerCase();
+  const kind=String((ex&&ex.kind)||"");
+  const hasAudio=!!(ex&&ex.audio);
+  const hasPic=!!(ex&&((ex.images&&ex.images.some(Boolean))||(ex.pictures&&ex.pictures.length)));
+  const steps=[]; const seen={};
+  function add(key,text){ if(!seen[key]){seen[key]=1;steps.push(text);} }
+  /* scan rules in a fixed priority order but keep at most 3 steps;
+     listen/read first when present so the flow reads naturally */
+  const R=[
+    [/pre-reading|before you read|before reading/,"read","စာပိုဒ်မဖတ်ခင် ခေါင်းစဉ်နဲ့ ပုံတွေကို ကြည့်ပြီး ဘာအကြောင်း ဖြစ်မလဲ အရင် စဉ်းစားပါ"],
+    [/pre-listening|before you listen/,"prel","အသံမဖွင့်ခင် မေးခွန်းတွေကို အရင် ဖတ်ထားပါ"],
+    [/post-reading|after reading/,"post","စာပိုဒ်ဖတ်ပြီးမှ ဒီလေ့ကျင့်ခန်းကို လုပ်ပါ"],
+    [/listen|hear the/,"listen",hasAudio?"▶ ခလုတ်ကို နှိပ်ပြီး စာအုပ်အသံကို အရင် နားထောင်ပါ":"အသံကို သေချာ နားထောင်ပါ"],
+    [/read (the|this|each|following|again|aloud|out)|reading passage|read and|read the passage|read the text|read the poem|read the dialogue|read the story|read the essay|read the advert|read the message|read the profile|read the statements|read the advertisements|read the following/,"read","စာကို အရင် သေချာ ဖတ်ပါ"],
+    [/look at (the )?(picture|pictures|map|table|words|points|above|following)/,"look","ပုံကို သေချာ ကြည့်ပါ"],
+    [/guess/,"guess","ဘာဖြစ်မလဲ ကိုယ်တိုင် ခန့်မှန်းပြီး ပြောပါ"],
+    [/ask and answer|ask each other|ask your (friend|partner)|ask questions|ask 3 students|ask and tick/,"answer","သူငယ်ချင်းနဲ့ အလှည့်ကျ မေးပြီး ဖြေပါ"],
+    [/interview (your|a|three|five)|^interview/,"interview","သူငယ်ချင်းကို မေးခွန်းတွေ မေးပြီး သူ့အဖြေကို မှတ်ထားပါ"],
+    [/role-?play/,"role","ဇာတ်ကောင်နေရာကနေ အလှည့်ကျ သရုပ်ဆောင်ပြောပါ"],
+    [/practise (the )?(dialogue|dialogues|interview|conversation)|practice (the )?dialogue|practise with|practise in pairs|practise the/,"pdlg","စကားပြောခန်းကို သူငယ်ချင်းနဲ့ အလှည့်ကျ လေ့ကျင့်ပြောပါ"],
+    [/repeat/,"repeat","ကြားတဲ့အတိုင်း အသံထွက် လိုက်ဆိုပါ"],
+    [/sing|song/,"sing","သီချင်းကို အတူ လိုက်ဆိုပါ"],
+    [/\bact\b|mime/,"act","ကြားတဲ့စကားအတိုင်း ကိုယ်ဟန်နဲ့ လုပ်ပြပါ"],
+    [/trace/,"trace","အစက်လိုင်းအတိုင်း လိုက်ရေးပါ"],
+    [/match|link (each|the|two)/,"match","မှန်တဲ့ အတွဲကို ယှဉ်တွဲပါ"],
+    [/fill|complete/,"fill","ကွက်လပ်ထဲမှာ မှန်တဲ့ စကားလုံး ဖြည့်ပါ"],
+    [/find/,"find","လိုအပ်တဲ့ စကားလုံးကို ရှာပါ"],
+    [/tick|put a tick/,"tick","မှန်တဲ့အရာမှာ အမှတ်ခြစ် (✓) ပါ"],
+    [/circle/,"circle","မှန်တဲ့အဖြေကို ဝိုင်းပါ"],
+    [/underline/,"under","လိုအပ်တဲ့ စကားလုံးကို အောက်မျဉ်းသားပါ"],
+    [/cross out|delete/,"cross","မလိုတဲ့အရာကို ဖျက်ပါ"],
+    [/label/,"label","ပုံမှာ နာမည် တပ်ပါ"],
+    [/draw/,"draw","ပုံ ဆွဲပါ"],
+    [/colou?r/,"colour","အရောင် ခြယ်ပါ"],
+    [/count/,"count","အရေအတွက်ကို ရေတွက်ပါ"],
+    [/rearrange|put .* in (the )?(right|correct) order|order the|number the|put .* in the correct column|classify|sort/,"order","အစဉ်မှန်အောင် စီပါ"],
+    [/rewrite|change .* into|transform|make .* into one|spot the mistake|correct the/,"rewrite","ညွှန်ကြားချက်အတိုင်း ဝါကျကို ပြင်ရေးပါ"],
+    [/make (questions|sentences|a sentence|two sentences)|write (a |the )?(sentence|sentences|question|questions)/,"make","ကိုယ်ပိုင် ဝါကျ ရေးပါ"],
+    [/write (a |the )?(paragraph|essay|message|profile|note|short|about|on)/,"wpara","အချက်တွေကို စဉ်းစားပြီး စာပိုဒ် ရေးပါ"],
+    [/complete the (table|form|profile|diagram|list)/,"table","ဇယားထဲမှာ အချက်အလက်တွေ ဖြည့်ပါ"],
+    [/choose|select/,"choose","မှန်တဲ့အဖြေကို ရွေးပါ"],
+    [/answer|give (a |an |short|complete|full|oral)|respond/,"answer","မေးခွန်းတွေကို ဖြေပါ"],
+    [/discuss|talk about|tell (your|each other|the class)|share|present|report|describe|compare|explain|give .* reasons|think of|create|plan|instruct/,"talk","ကိုယ့်အတွေ့အကြုံနဲ့ အမြင်ကို ပြောပြပါ"],
+    [/study (the )?(example|examples|following)/,"study","ဥပမာကို အရင် လေ့လာပါ"],
+    [/check your answers|check the answers/,"check","ကိုယ့်အဖြေတွေ မှန်မမှန် ပြန်စစ်ပါ"],
+    [/unscramble/,"order","အက္ခရာတွေကို အစဉ်မှန်အောင် စီပြီး စကားလုံး ရေးပါ"],
+    [/introduce/,"intro","သူငယ်ချင်းကို မိတ်ဆက်ပေးပါ"],
+    [/tell the time/,"time","နာရီကို ကြည့်ပြီး အချိန်ကို ပြောပါ"],
+    [/give directions|help .* get to/,"dir","လမ်းညွှန်ချက်ကို ပြောပြပါ"],
+    [/ask (three|five|your|about)/,"answer","သူငယ်ချင်းတွေကို မေးပြီး အဖြေကို မှတ်ထားပါ"],
+    [/join|add .* to/,"join","ညွှန်ကြားချက်အတိုင်း ပေါင်းထည့်ပြီး ရေးပါ"],
+    [/make (a|your own|as many|a list|a mind map|a shopping list|a weather|a chant|a card|a leaflet|a newsletter)/,"make2","ကိုယ်ပိုင် လုပ်ပြီး ရေးပါ"],
+    [/invite|suggest/,"invite","သူငယ်ချင်းကို ဖိတ်ခေါ်/အကြံပြုပြီး စကားပြောပါ"],
+    [/chant/,"chant","စည်းချက်နဲ့ အတူ လိုက်ဆိုပါ"],
+    [/put .* under the correct|put .* in the table|put a \(✓\)/,"tick2","မှန်တဲ့နေရာမှာ ထည့်ပြီး အမှတ်ခြစ်ပါ"],
+    [/say|practise|practice/,"say","အသံထွက် ပြောပြီး လေ့ကျင့်ပါ"],
+    [/write|copy/,"write","ဗလာစာအုပ်မှာ ရေးပါ"],
+    [/read/,"read","စာကို ဖတ်ပါ"]
+  ];
+  for(let i=0;i<R.length&&steps.length<3;i++){ if(R[i][0].test(ins))add(R[i][1],R[i][2]); }
+  let fallback=false;
+  if(!steps.length){
+    fallback=true;
+    if(kind==="listen-repeat")steps.push(hasAudio?"▶ ခလုတ်ကို နှိပ်ပြီး စာအုပ်အသံကို နားထောင်ပါ၊ ပြီးရင် ကြားတဲ့အတိုင်း လိုက်ဆိုပါ":"အသံကို နားထောင်ပြီး ကြားတဲ့အတိုင်း လိုက်ဆိုပါ");
+    else if(kind==="dialogue")steps.push("စကားပြောခန်းကို သူငယ်ချင်းနဲ့ အလှည့်ကျ လေ့ကျင့်ပြောပါ");
+    else if(kind==="fill")steps.push("ကွက်လပ်ထဲမှာ မှန်တဲ့ စကားလုံး ဖြည့်ပြီး ဗလာစာအုပ်မှာ ရေးပါ");
+    else if(kind==="match")steps.push("မှန်တဲ့ အတွဲကို ယှဉ်တွဲပြီး ဗလာစာအုပ်မှာ ရေးပါ");
+    else if(kind==="draw-speak")steps.push("ပုံ ဆွဲပြီး ကိုယ့်ပုံအကြောင်း ပြောပြပါ");
+    else if(/listening/.test(act))steps.push(hasAudio?"▶ ခလုတ်ကို နှိပ်ပြီး စာအုပ်အသံကို နားထောင်ပြီး လေ့ကျင့်ခန်းကို လုပ်ပါ":"အသံကို နားထောင်ပြီး လေ့ကျင့်ခန်းကို လုပ်ပါ");
+    else if(/reading|poem/.test(act))steps.push("စာကို သေချာ ဖတ်ပြီး လေ့ကျင့်ခန်းကို လုပ်ပါ");
+    else if(/writing|written|grammar|vocabulary/.test(act))steps.push("ညွှန်ကြားချက်အတိုင်း ဗလာစာအုပ်မှာ ရေးပါ");
+    else steps.push("ညွှန်ကြားချက်အတိုင်း သူငယ်ချင်းနဲ့ အလှည့်ကျ ပြောပြီး လေ့ကျင့်ပါ");
+  }
+  /* modifiers */
+  let mod="";
+  if(/in pairs|with a (friend|partner|classmate)|work in pairs|pair work/.test(ins)||/pair/.test(act))mod="သူငယ်ချင်းနဲ့ နှစ်ယောက်တစ်တွဲ လုပ်ပါ။";
+  else if(/in groups|group work|groups of/.test(ins)||/group/.test(act))mod="အဖွဲ့နဲ့ အတူတူ လုပ်ပါ။";
+  if(/complete sentences|full-sentence|full sentence/.test(ins))mod+=" အဖြေကို ဝါကျအပြည့်အစုံနဲ့ ဖြေပါ။";
+  else if(/short answer|short oral/.test(ins))mod+=" အဖြေကို တိုတိုပဲ ဖြေပါ။";
+  if(/again/.test(ins)&&steps.length)steps[0]=steps[0].replace("အရင် ","နောက်တစ်ခေါက် ");
+  const first=steps.join("၊ ပြီးရင် ")+"။";
+  let how="";
+  if(kind==="listen-repeat"&&hasAudio)how="အသံကို ထပ်ဖွင့်ပြီး အသံထွက် မှန်အောင် လေ့ကျင့်ပါ။";
+  else if((kind==="fill"||kind==="match")&&!/ဗလာစာအုပ်/.test(first))how="အဖြေကို ဗလာစာအုပ်မှာ ရေးပြီး ပြန်စစ်ပါ။";
+  else if(hasPic&&!/ပုံကို/.test(first)&&/speaking|picture/.test(act))how="ပုံကို ကြည့်ပြီး ပြောပါ။";
+  const text=(first+(mod?" "+mod.trim():"")+(how?" "+how:"")).replace(/\s+/g," ").trim();
+  return {text:text,short:first,fallback:fallback};
+}
+function exExplainMM(ex){return exExplainInfo(ex).text;}
+function exExplainHTML(ex,short){
+  const info=exExplainInfo(ex);
+  const body=short?info.short:info.text;
+  if(!body)return "";
+  return '<div class="ex-explain'+(short?" ex-explain-short":"")+'"><b>💡 ရှင်းပြချက်</b><p>'+esc(body)+"</p></div>";
+}
 function exInstructionShort(ex){return String(ex.instruction||"").replace(/\.\s*$/,"");}
 function exRouteFor(grade,code,lid,exId){return routeForUnitLesson(grade,code,lid)+"/exercise-"+String(exId).toLowerCase();}
 function exCheckControlsHTML(){
@@ -6182,6 +6283,7 @@ function exCardInnerHTML(ex,lid,tracks,list){
   else if(ex.kind==="fill")h+=exFillHTML(ex);
   else if(ex.kind==="match")h+=exMatchHTML(ex);
   else if(ex.kind==="pair"||ex.kind==="draw-speak")h+=exGuidanceHTML(ex,list);
+  h+=exExplainHTML(ex,false);
   return h;
 }
 function renderExPage(grade,code,lid,exId){

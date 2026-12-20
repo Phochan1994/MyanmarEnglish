@@ -684,6 +684,10 @@ img,canvas,video,svg{max-width:100%}
 .ex-title{font-size:clamp(24px,4.5vw,30px);line-height:1.3;margin:0 0 4px}
 .ex-ref{font-weight:400}
 .ex-task{font-size:14.5px;line-height:1.6;color:var(--muted);margin:4px 0 8px}
+.ex-explain{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:10px 14px;margin:12px 0 4px;background:var(--surface2);color:var(--ink)}
+.ex-explain b{color:var(--brand)}
+.ex-explain p{margin:4px 0 0;line-height:1.65}
+.ex-explain-short{margin:8px 0 2px;padding:8px 12px}
 body.ex-focus header.top,body.ex-focus nav.mainnav,body.ex-focus #gradeBanner,body.ex-focus footer#siteFooter{display:none!important}
 /* Task 1 (Nov 27): the lesson page's search bar (.sticky-search, 166px
    tall) also sits above the stepped reader — hiding it in focus mode
@@ -2560,7 +2564,7 @@ html.pwa-standalone #pwaInstallCard,html.pwa-standalone #hdrInstallWrap{display:
 (function(){
 "use strict";
 var GRADE_META={grades:[1,2,3,4,5,6,7,10]};
-var FILES={"app":"/data/app.457af624f7.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
+var FILES={"app":"/data/app.9e97dd6d58.js","g1":"/data/g1.e80de931da.js","g10":"/data/g10.3158a7728d.js","g2":"/data/g2.d7fecfc6a9.js","g3":"/data/g3.79b35ce979.js","g4":"/data/g4.eb378184fe.js","g5":"/data/g5.b5f561aafe.js","g6":"/data/g6.131b7d452d.js","g7":"/data/g7.66caa39478.js","grammar":"/data/grammar.db03a0a996.js"};
 window.GRADE_META=GRADE_META; window.__DATA_FILES=FILES;
 function pickGrade(){
   var h=window.location.hash||"", m;
