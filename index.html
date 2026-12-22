@@ -1238,7 +1238,7 @@ try{var _a11y=JSON.parse(localStorage.getItem("g6_a11y")||"null");if(_a11y){var 
 (function(){
 "use strict";
 var GRADE_META={grades:[1,2,3,4,5,6,7,10]};
-var FILES={"app":"/data/app.3e1f481d74.js","extra1":"/data/extra1.3a73dde54d.js","extra10":"/data/extra10.2586fe9588.js","extra2":"/data/extra2.63a9444a5b.js","extra3":"/data/extra3.c6c46ca20c.js","extra4":"/data/extra4.6f65e1ab85.js","extra5":"/data/extra5.17da7b5378.js","extra6":"/data/extra6.e481d10831.js","extra7":"/data/extra7.80c53b450e.js","extras":"/data/extras.f5647c543a.js","g1":"/data/g1.47efeed33d.js","g10":"/data/g10.52ca92bedf.js","g2":"/data/g2.c0e993ce81.js","g3":"/data/g3.0088019e11.js","g4":"/data/g4.6fb07166de.js","g5":"/data/g5.496255dd7d.js","g6":"/data/g6.197b2a514c.js","g7":"/data/g7.cd874fe01e.js","grammar":"/data/grammar.562097a5b5.js","quiz6":"/data/quiz6.37fcc59231.js","tg1":"/data/tg1.b225bb76d8.js","tg10":"/data/tg10.934f8b1aca.js","tg2":"/data/tg2.cfc52b2acf.js","tg3":"/data/tg3.fbcfc586be.js","tg4":"/data/tg4.3b0363c4ab.js","tg7":"/data/tg7.78a4b66e26.js"};
+var FILES={"app":"/data/app.9e008cfedf.js","explain1":"/data/explain1.425c140b6a.js","explain10":"/data/explain10.49cb12bbe1.js","explain2":"/data/explain2.ae863ecb1c.js","explain3":"/data/explain3.c1bec0b7a6.js","explain4":"/data/explain4.7b119358a0.js","explain7":"/data/explain7.bc9347cc88.js","extra1":"/data/extra1.3a73dde54d.js","extra10":"/data/extra10.2586fe9588.js","extra2":"/data/extra2.63a9444a5b.js","extra3":"/data/extra3.c6c46ca20c.js","extra4":"/data/extra4.6f65e1ab85.js","extra5":"/data/extra5.17da7b5378.js","extra6":"/data/extra6.e481d10831.js","extra7":"/data/extra7.80c53b450e.js","extras":"/data/extras.6ec7a81d32.js","g1":"/data/g1.e5156ab0dd.js","g10":"/data/g10.0f6580a4fc.js","g2":"/data/g2.06d1d85885.js","g3":"/data/g3.fe76513a9c.js","g4":"/data/g4.a5309150ac.js","g5":"/data/g5.496255dd7d.js","g6":"/data/g6.197b2a514c.js","g7":"/data/g7.f7b4fa5036.js","grammar":"/data/grammar.562097a5b5.js","quiz6":"/data/quiz6.37fcc59231.js","tg1":"/data/tg1.b225bb76d8.js","tg10":"/data/tg10.934f8b1aca.js","tg2":"/data/tg2.cfc52b2acf.js","tg3":"/data/tg3.fbcfc586be.js","tg4":"/data/tg4.3b0363c4ab.js","tg7":"/data/tg7.78a4b66e26.js"};
 window.GRADE_META=GRADE_META; window.__DATA_FILES=FILES;
 function pickGrade(){
   var h=window.location.hash||"", m;
@@ -1324,8 +1324,9 @@ window.__loadGrammar=function(){
   return grammarPromise;
 };
 /* v500 lazy chunks: Teacher Guide (tg<N>), Extra Practice full data
-   (extra<N>), Grade 6 quiz (quiz6). Same load() + SW data cache as
-   grammar; each loads at most once per page. */
+   (extra<N>), Grade 6 quiz (quiz6). v501: lesson explanations +
+   listening questions (explain<N>, Grades 1,2,3,4,7,10). Same
+   load() + SW data cache as grammar; each loads at most once. */
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();
   window.__deferredInstallPrompt=e;
@@ -1338,6 +1339,7 @@ function __loadLazy(key){
   return __lazyPromises[key];
 }
 window.__loadTG=function(grade){return __loadLazy("tg"+grade);};
+window.__loadExplain=function(grade){return __loadLazy("explain"+grade);};
 window.__loadExtra=function(grade){return __loadLazy("extra"+grade);};
 window.__loadQuiz=function(){return __loadLazy("quiz6");};
 var banner=document.createElement("div");
