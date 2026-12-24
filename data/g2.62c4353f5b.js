@@ -436,7 +436,7 @@ Listen and write.
 [Picture: ladder; letter cloud: l, r, a, d, e, d; word line: ___]
 [Picture: lamp; letter cloud: a, l, m, p; word line: ___]
 [Picture: leaf; letter cloud: e, f, l, a; word line: ___]
-[Picture: lion; letter cloud: o, i, l, n; word line: ___]`,focus:"Words with K k and L l: key, kite, kettle, kangaroo; lamp, leaf, lion, ladder; unscrambling letters to write the words",grammar:"Initial letter sounds K k and L l; ordering jumbled letters to spell a word",id:"G2U3L4",notes:"Lesson 4 spans book pp. 36-37. All eight 'Listen and write' word lines are blank in print (no example is given in this lesson).",num:4,patterns:"key | kite | kettle | kangaroo | lamp | leaf | lion | ladder",title:"Words with K k and L l",titleMm:"K k နှင့် L l ပါသော စကားလုံးများ",unit:3,vocabStr:"key-သော့; kite-စွန့်; kettle-ရေနွေးအိုး; kangaroo-ကင်္ဂါရူး; lamp-မီးအိမ်; leaf-သစ်ရွက်; lion-ခြင်္သေ့; ladder-လှေကား"},{book:`Listen and sing.
+[Picture: lion; letter cloud: o, i, l, n; word line: ___]`,focus:"Words with K k and L l: key, kite, kettle, kangaroo; lamp, leaf, lion, ladder; unscrambling letters to write the words",grammar:"Initial letter sounds K k and L l; ordering jumbled letters to spell a word",id:"G2U3L4",notes:"Lesson 4 spans book pp. 36-37. All eight 'Listen and write' word lines are blank in print (no example is given in this lesson).",num:4,patterns:"key | kite | kettle | kangaroo | lamp | leaf | lion | ladder",title:"Words with K k and L l",titleMm:"K k နှင့် L l ပါသော စကားလုံးများ",unit:3,vocabStr:"key-သော့; kite-စွန့်; kettle-ရေနွေးအိုး; kangaroo-ကင်္ဂါရူး; lamp-မီးအိမ်; leaf-သစ်ရွက်; lion-ခြင်္သေ့; ladder-လှေကား"},{book:`Listen and sing.
 Days of the week
 Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.
 (What day is it today?)²
