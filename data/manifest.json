@@ -1,15 +1,15 @@
 {
   "generatedFrom": "index.full.html",
-  "buildId": "cc93becbc9f6",
+  "buildId": "3215f2f0787b",
   "index": {
     "bytes": 239912,
-    "md5": "b1e9847525ef124ada7afc5ca2b35ba2"
+    "md5": "fb6979d7e6a29609e478ba7da635670d"
   },
   "sw": {
     "file": "sw.js",
     "bytes": 9924,
-    "md5": "9ac77fd4fa5aa3cfd30a8fc59bcac2ef",
-    "buildId": "cc93becbc9f6"
+    "md5": "fcb3287e9ce8c69869186c67946fe3f0",
+    "buildId": "3215f2f0787b"
   },
   "files": {
     "explain1": {
@@ -103,9 +103,9 @@
       "md5": "5cc442c1a6aeaeec4768f4c67b943824"
     },
     "g4": {
-      "file": "data/g4.94e4b8affb.js",
-      "bytes": 379729,
-      "md5": "94e4b8affbf31d80ab38e9ed1d681f62"
+      "file": "data/g4.3b95ad690f.js",
+      "bytes": 380367,
+      "md5": "3b95ad690f3cd90e9bbc30d348977b9e"
     },
     "g5": {
       "file": "data/g5.b55a16845d.js",
